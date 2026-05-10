@@ -5,7 +5,7 @@
 //   else is silently no-opped.
 import { db } from "@/db";
 import { sessionEvents } from "@/db/schema/sessions";
-import type { SessionContext } from "@/db/enums";
+import type { SessionContext, SessionEventType } from "@/db/enums";
 
 const FULL_CONTEXTS: ReadonlySet<SessionContext> = new Set(["mock", "diagnostic"]);
 
@@ -19,12 +19,7 @@ export type LogEventInput = {
   sessionId: string;
   userId: string;
   context: SessionContext;
-  eventType:
-    | "question_viewed" | "answer_selected" | "answer_changed"
-    | "option_eliminated" | "option_eliminated_undone"
-    | "question_flagged" | "question_unflagged"
-    | "navigation_next" | "navigation_previous" | "navigation_jump"
-    | "pause" | "resume" | "submit" | "expire" | "abandon";
+  eventType: SessionEventType;
   questionIndex: number | null;
   contentItemId: string | null;
   contentItemVersionId: string | null;
@@ -33,7 +28,7 @@ export type LogEventInput = {
 
 export function shouldLog(
   context: SessionContext,
-  eventType: LogEventInput["eventType"],
+  eventType: SessionEventType,
 ): boolean {
   if (FULL_CONTEXTS.has(context)) return true;
   return LIGHT_EVENT_TYPES.has(eventType);

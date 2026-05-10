@@ -10,7 +10,7 @@ const SESSION_COOKIE_NAMES = [
   "__Secure-authjs.session-token",
 ];
 
-const PROTECTED_PREFIXES = ["/onboarding", "/dashboard", "/admin", "/practice"];
+const PROTECTED_PREFIXES = ["/onboarding", "/dashboard", "/admin", "/practice", "/mock"];
 const REDIRECT_IF_AUTHED = ["/signin", "/signup"];
 
 function hasSessionCookie(req: NextRequest): boolean {
@@ -42,6 +42,7 @@ export const config = {
     "/dashboard/:path*",
     "/admin/:path*",
     "/practice/:path*",
+    "/mock/:path*",
     "/signin",
     "/signup",
   ],

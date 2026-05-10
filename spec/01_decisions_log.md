@@ -266,6 +266,66 @@ Format:
 - Decision: `getPacingHardStopGraceSeconds()` (in `src/lib/timing/target-seconds.ts`) reads `process.env.PACING_HARD_STOP_GRACE_SECONDS` if set, falling back to the spec default 30. The env var is ignored when `NODE_ENV='production'` — production cannot reach this code path.
 - Reasoning: Pairs with the DB-fixture decision above. Lets the Playwright webServer set 2s for the timer test without touching production behavior.
 
+## 2026-05-10 — Stage E — Refresh-resilient state via single atomic server action
+
+- Decision: Every navigation event in a mock (`view`, `select`, `change`, `eliminate`, `flag`, `navigate`) routes through one `recordTransition(sessionId, transition)` server action. The action runs in a single DB transaction: SELECT state → apply pure transition → UPDATE state → INSERT SessionEvent. No localStorage as the source of truth — `Cmd-R` reloads the canonical server state and the runner resumes at `current_question_index` with all selections, eliminations, and flags intact.
+- Reasoning: Spec §7.3 demands "loss of state on page refresh is unacceptable." A multi-action API would race a refresh against an in-flight transition. One transaction guarantees atomic durable state per event.
+
+## 2026-05-10 — Stage E — Time computation always server-side
+
+- Decision: `state.time_remaining_seconds` is recomputed on every `recordTransition` from `total_time_seconds - (now - started_at)`, clamped at zero. The client renders a countdown for display but never reports elapsed time to the server. When a transition arrives and computed remaining ≤ 0, the server forces `status='expired'`, fires the `expire` SessionEvent, and inserts `outcome='time_expired'` Actions for any unanswered questions. Spec §6.2 — in mock context the timer is module-level; individual questions don't hard-stop.
+- Reasoning: A client-trustworthy timer is a cheating surface. Server-canonical eliminates the seam without making the UI sluggish (the server's response includes the freshly recomputed `time_remaining_seconds`).
+
+## 2026-05-10 — Stage E — Sparse-content stratification fallback
+
+- Decision: When a difficulty band is short (e.g., not enough `hard` items in m1), the mock selector falls back to `unrated` first, then to adjacent bands. Mock creation never throws "not enough hard questions"; instead it emits a `mock_pool_substitution` SessionEvent (new enum value) recording the substitution count, served count, and pool size. The start page surfaces "this mock has 24 questions instead of 27, content for this module is still being seeded" when the pool can't fill 27.
+- Reasoning: The prototype's content has `difficulty_band='unrated'` for every imported ENGAA item. Strict 30/50/20 enforcement would break mock creation entirely. Pre-launch QA flips items into bands; until then, the engine degrades gracefully and logs every substitution for audit.
+
+## 2026-05-10 — Stage E — Diagnostic-anchor column + 3-per-module convention
+
+- Decision: `content_item.diagnostic_anchor boolean NOT NULL DEFAULT false`. The diagnostic selector prefers up to 3 anchored items per module. Anchors are flipped by `scripts/seed-diagnostic-anchors.ts` (idempotent; run manually). Without anchors, the diagnostic falls back to pure random within each module, but cross-cohort comparability of the per-module range estimates is lost.
+- Reasoning: Free diagnostic per spec §11 needs a stable "everyone-saw-this" question set so per-module range buckets across diagnostic-takers compare like-with-like. A column + script avoids an admin UI in this stage.
+
+## 2026-05-10 — Stage E — Sentinel system user with database-immutable triggers (user-revised)
+
+- Decision: A single sentinel user (id=`00000000-0000-0000-0000-000000000000`, role=admin, status=suspended, display_name='system', unguessable random password) seeded by Stage E migration. Anonymous diagnostic ContentSessions point at this user until signup links them to a real user. Two BEFORE-UPDATE/DELETE triggers (`user_sentinel_no_update`, `user_sentinel_no_delete`) RAISE EXCEPTION when any operation touches the sentinel row. Same pattern as `action_no_mutation` on the action table.
+- Reasoning: Cleaner than relaxing `content_session.user_id NOT NULL`. Defense-in-depth: a future migration that cascades through "user" without thinking would otherwise orphan every historical diagnostic ContentSession.
+
+## 2026-05-10 — Stage E — Unlimited-retake diagnostic dedupe (user-revised)
+
+- Decision: Anonymous retakes are unlimited. Every retake by the same `email_hash` writes a new `DiagnosticSubmission` row; the public results page reads the most recent anonymous submission for the email_hash. Signed-up users see *full* history (every prior submission) on their dashboard. No 90-day exclusion window.
+- Reasoning: Counsellors recommending the diagnostic to multiple students at the same school will hit dedupe collisions if we exclude. Anonymous = "latest is canonical"; signed-up = "we kept everything." Rate-limiting at the submit endpoint (IP + email_hash) is the abuse-protection lever, deferred to pre-launch.
+
+## 2026-05-10 — Stage E — Difficulty-weighted diagnostic scoring (user-revised; spec deviation)
+
+- Decision: Per-module diagnostic score is computed as `sum(weight(item) for correct items) / sum(weight(item) for all items)` with `weight = { easy: 1, medium: 2, hard: 3, unrated: 2 }`. The 1–9 mapping then runs against this weighted score. Deviates from a flat `correct/total` ratio.
+- Reasoning: A student who gets all hard items right shouldn't rank the same as one who got all easy items right. The 5-bucket 1–9 mapping plus the difficulty weights are explicitly flagged as "tune post-pilot" — both are heuristics, not derived from data we don't yet have.
+
+## 2026-05-10 — Stage E — Explicit-evidence diagnostic results copy (user-revised)
+
+- Decision: Every per-module readiness display on the diagnostic results page reads, verbatim shape: *"Based on N questions, your m1 readiness range is L–H (low confidence — this estimate widens with more practice)."* Sample size N and confidence label are required parts of the rendered string. `formatModuleRangeCopy(...)` enforces the format; tests assert it can never be displayed without N and the confidence words.
+- Reasoning: Spec §9 forbids point estimates and demands range framing. Explicit textual N + confidence prevents a counsellor reading over a student's shoulder from skimming "5–7" and treating it as "your score is 6." False precision is the failure mode this rule blocks.
+
+## 2026-05-10 — Stage E — Constants split into `src/lib/mock/constants.ts`
+
+- Decision: Mock numeric constants (`MOCK_TOTAL_QUESTIONS`, `MOCK_TOTAL_TIME_SECONDS`, `MOCK_ANTI_REPEAT_DAYS`, `MOCK_TOPIC_GROUP_CAP`, `TARGET_BY_BAND`) live in a dedicated client+server-safe module. The selector and session lifecycle re-export them from `select-mock-questions.ts` for backwards compatibility.
+- Reasoning: The Start page's client form needs `MOCK_TOTAL_QUESTIONS` to render warnings, but `select-mock-questions.ts` imports `db` (server-only). Sharing the constant via a separate file is the simplest fix that keeps client/server boundaries clean.
+
+## 2026-05-10 — Stage E — `MOCK_TOTAL_TIME_SECONDS_OVERRIDE` env override
+
+- Decision: `getMockTotalTimeSeconds()` reads `process.env.MOCK_TOTAL_TIME_SECONDS_OVERRIDE` if set, falling back to the spec default of 2400. The env var is ignored when `NODE_ENV='production'`. Same NODE_ENV-gating pattern as `PACING_HARD_STOP_GRACE_SECONDS` from Stage D.
+- Reasoning: Lets a future Playwright timer-expiry test set a 5s mock without the spec's 40-minute path being short-circuit-able in production. Stage E doesn't include the timer-expiry e2e test (estimated time risk vs. value); the override is in place for when we add it.
+
+## 2026-05-10 — Stage E — Refactor: `withActionTriggersDisabled()` test helper extracted
+
+- Decision: The drop-cascade-restore pattern Stage D duplicated three times now lives in one helper at `tests/e2e/helpers.ts:withActionTriggersDisabled<T>(fn)`. `clearEngaaContent`, `deleteUserByEmail`, `clearActionsForUser` all call it. Stage E's diagnostic afterAll uses it for cross-table cleanup.
+- Reasoning: User-flagged at Stage E plan approval. Three identical copies would have grown to five during Stage E. Centralization keeps the trigger names in exactly one place.
+
+## 2026-05-10 — Stage E — Refactor: `pgTextArray()` / `pgUuidArray()` typed array binding helpers
+
+- Decision: `src/lib/db/pg-array.ts` exports two helpers that emit `ARRAY[$1, $2, ...]::T[]` literals while still parameterizing each value individually. The pacing-trainer pool query (Stage D's per-module loop) is refactored to use it; the mock selector's topic-group join uses it from day one.
+- Reasoning: User-flagged at Stage E plan approval. Drizzle's `${arr}::text[]` binds JS arrays as record-typed parameters which PG rejects — a per-element loop was Stage D's workaround. The helper resolves the bug class cleanly with no SQL-injection surface.
+
 ---
 
 ## Pre-launch checklist (open items)
@@ -296,3 +356,11 @@ Tracked here for visibility — do not block prototype build but must be resolve
 - [ ] Pause / resume for pacing trainer — deferred (mocks need it more, Stage E will introduce the state machine).
 - [ ] Rate-limit `submitAttempt` server action so a runaway client cannot DoS the action table.
 - [ ] Accessibility audit for `MathMarkdown` output: KaTeX HTML with screen-reader fallback (`aria-hidden` math span + MathML alternative).
+- [ ] QA-rate every active item into easy/medium/hard before launch (current default `unrated` makes 30/50/20 stratification AND difficulty-weighted diagnostic scoring meaningless).
+- [ ] Tune the 1–9 mapping heuristic AND the diagnostic difficulty weights {1,2,3,2} against pilot results.
+- [ ] Diagnostic submit endpoint rate-limiting (IP + email_hash) — needed precisely because dedupe is permissive.
+- [ ] Replace sentinel system user with proper anonymous-session model post-MVP if diagnostic volume grows.
+- [ ] Build admin UI for flagging diagnostic anchors (currently flipped via `scripts/seed-diagnostic-anchors.ts`).
+- [ ] Wire pre-launch rights-gate filter into the mock + diagnostic selectors (currently relaxed per spec §16.3).
+- [ ] Mock pause/resume — deferred. Consider when mock volume picks up; refresh-resilience handles short interruptions today.
+- [ ] Mock review screen with explanation toggles + per-question replay (Stage F territory, but flagged here).

@@ -73,6 +73,20 @@ export async function createAccount(
     .returning({ id: users.id });
 
   const userId = row!.id;
+
+  // Stage E §4.8 — link any prior anonymous diagnostic submission for this
+  // email_hash. Updates DiagnosticSubmission.user_id and re-points the
+  // associated content_session.user_id off the sentinel onto the real user.
+  // Best-effort: a failure here must not block account creation.
+  try {
+    const { linkDiagnosticToUser } = await import(
+      "@/lib/diagnostic/diagnostic-session"
+    );
+    await linkDiagnosticToUser(emailHash, userId);
+  } catch (e) {
+    console.error("[signup] linkDiagnosticToUser failed", e);
+  }
+
   const { rawToken } = await issueToken(userId, "email_verification");
   const url = `${baseUrl}/verify/${rawToken}`;
   await sendEmail(buildVerificationEmail(input.email, url));

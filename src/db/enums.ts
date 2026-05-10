@@ -244,7 +244,11 @@ export const SESSION_EVENT_TYPES = [
   "submit",
   "expire",
   "abandon",
+  // Stage E: server-emitted when the mock selector falls back to unrated/adjacent
+  // bands because the rated pool was insufficient. Internal-but-session-scoped.
+  "mock_pool_substitution",
 ] as const;
+export type SessionEventType = (typeof SESSION_EVENT_TYPES)[number];
 export const sessionEventTypeEnum = pgEnum("session_event_type", SESSION_EVENT_TYPES);
 
 // ── Curriculum ─────────────────────────────────────────────────────────────

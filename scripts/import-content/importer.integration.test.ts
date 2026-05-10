@@ -47,8 +47,24 @@ async function ensureImporter(): Promise<string> {
 }
 
 async function clearImportedRows(): Promise<void> {
-  // CASCADE on content_item_id deletes versions, audit rows, set items, etc.
   // We restrict to ENGAA externalIds so other tests' data isn't affected.
+  // ContentSets created by mock/diagnostic tests reference these items via
+  // content_set_item with onDelete=restrict — walk dependents first.
+  const setRows = await db.execute(sql`
+    SELECT DISTINCT content_set_id
+      FROM content_set_item
+     WHERE content_item_id IN (
+       SELECT id FROM content_item WHERE external_id LIKE 'engaa_2023_s1_q%'
+     )
+  `);
+  for (const r of setRows.rows) {
+    const setId = String(r.content_set_id);
+    await db.execute(sql`DELETE FROM session_event WHERE session_id IN (SELECT id FROM content_session WHERE content_set_id = ${setId})`);
+    await db.execute(sql`DELETE FROM diagnostic_submission WHERE diagnostic_session_id IN (SELECT id FROM content_session WHERE content_set_id = ${setId})`);
+    await db.execute(sql`DELETE FROM content_session WHERE content_set_id = ${setId}`);
+    await db.execute(sql`DELETE FROM content_set_item WHERE content_set_id = ${setId}`);
+    await db.execute(sql`DELETE FROM content_set WHERE id = ${setId}`);
+  }
   await db.execute(
     sql`DELETE FROM content_item WHERE external_id LIKE 'engaa_2023_s1_q%'`,
   );

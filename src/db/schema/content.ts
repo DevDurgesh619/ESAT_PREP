@@ -88,6 +88,10 @@ export const contentItems = pgTable(
     defaultTargetSeconds: integer("default_target_seconds").notNull(),
 
     status: contentItemStatusEnum("status").notNull().default("draft"),
+    // Diagnostic anchor: items with this flag set appear on every diagnostic
+    // for cross-cohort comparability (spec §11). Manually flipped via
+    // scripts/seed-diagnostic-anchors.ts; typically <20 rows total.
+    diagnosticAnchor: boolean("diagnostic_anchor").notNull().default(false),
     currentVersionId: uuid("current_version_id").references(
       (): AnyPgColumn => contentItemVersions.id,
       { onDelete: "set null" },

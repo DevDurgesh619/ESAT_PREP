@@ -14,6 +14,27 @@ export async function pgQuery<T extends Record<string, unknown>>(
   return rows;
 }
 
+/**
+ * Run `fn` with the action table's append-only triggers temporarily disabled,
+ * then restore them. Test-only — production must never call this. Centralizes
+ * the drop-cascade-restore pattern that would otherwise be duplicated across
+ * every cleanup helper.
+ */
+export async function withActionTriggersDisabled<T>(
+  fn: () => Promise<T>,
+): Promise<T> {
+  await pool.query(`DROP TRIGGER IF EXISTS action_no_delete ON action`);
+  await pool.query(`DROP TRIGGER IF EXISTS action_no_update ON action`);
+  try {
+    return await fn();
+  } finally {
+    await pool.query(`CREATE TRIGGER action_no_delete BEFORE DELETE ON action
+                      FOR EACH ROW EXECUTE FUNCTION action_no_mutation()`);
+    await pool.query(`CREATE TRIGGER action_no_update BEFORE UPDATE ON action
+                      FOR EACH ROW EXECUTE FUNCTION action_no_mutation()`);
+  }
+}
+
 export async function promoteToAdmin(email: string): Promise<void> {
   const eh = hashEmail(email);
   await pool.query(`UPDATE "user" SET role='admin' WHERE email_hash=$1`, [eh]);
@@ -35,24 +56,31 @@ export async function importEngaaFixture(): Promise<void> {
 }
 
 export async function clearEngaaContent(): Promise<void> {
-  // Action rows reference content_item via FK and cannot be DELETEd while
-  // the append-only trigger is in place. Drop the triggers, cascade through
-  // the actions, then restore. Test-only — never in production.
-  await pool.query(`DROP TRIGGER IF EXISTS action_no_delete ON action`);
-  await pool.query(`DROP TRIGGER IF EXISTS action_no_update ON action`);
-  try {
+  await withActionTriggersDisabled(async () => {
+    // Order matters — content_item is referenced by content_set_item (restrict),
+    // action (restrict via the content_item FK). Walk dependents first.
     await pool.query(`
       DELETE FROM action
        WHERE content_item_id IN (
          SELECT id FROM content_item WHERE external_id LIKE 'engaa_2023_s1_q%'
        )`);
+    // Find content_sets that reference any of these items, drop their session
+    // rows + items + the set itself.
+    const { rows: setRows } = await pool.query<{ content_set_id: string }>(
+      `SELECT DISTINCT content_set_id FROM content_set_item
+        WHERE content_item_id IN (
+          SELECT id FROM content_item WHERE external_id LIKE 'engaa_2023_s1_q%'
+        )`,
+    );
+    for (const r of setRows) {
+      await pool.query(`DELETE FROM session_event WHERE session_id IN (SELECT id FROM content_session WHERE content_set_id = $1)`, [r.content_set_id]);
+      await pool.query(`DELETE FROM diagnostic_submission WHERE diagnostic_session_id IN (SELECT id FROM content_session WHERE content_set_id = $1)`, [r.content_set_id]);
+      await pool.query(`DELETE FROM content_session WHERE content_set_id = $1`, [r.content_set_id]);
+      await pool.query(`DELETE FROM content_set_item WHERE content_set_id = $1`, [r.content_set_id]);
+      await pool.query(`DELETE FROM content_set WHERE id = $1`, [r.content_set_id]);
+    }
     await pool.query(`DELETE FROM content_item WHERE external_id LIKE 'engaa_2023_s1_q%'`);
-  } finally {
-    await pool.query(`CREATE TRIGGER action_no_delete BEFORE DELETE ON action
-                      FOR EACH ROW EXECUTE FUNCTION action_no_mutation()`);
-    await pool.query(`CREATE TRIGGER action_no_update BEFORE UPDATE ON action
-                      FOR EACH ROW EXECUTE FUNCTION action_no_mutation()`);
-  }
+  });
 }
 
 /**
@@ -78,21 +106,12 @@ export async function latestDevEmailUrl(
 
 export async function deleteUserByEmail(email: string): Promise<void> {
   const eh = hashEmail(email);
-  // The action table has BEFORE DELETE/UPDATE triggers (spec §2.12 append-only).
-  // For test cleanup we drop them, delete, and restore. Test-only — never run
-  // against production. The cascade from "user" → action would otherwise
-  // trip the trigger if a previous test left action rows behind.
-  await pool.query(`DROP TRIGGER IF EXISTS action_no_delete ON action`);
-  await pool.query(`DROP TRIGGER IF EXISTS action_no_update ON action`);
-  try {
+  // The cascade from "user" → action would otherwise trip the action append-only
+  // trigger if a previous test left action rows behind.
+  await withActionTriggersDisabled(async () => {
     await pool.query(`DELETE FROM "user" WHERE email_hash = $1`, [eh]);
     await pool.query(`DELETE FROM dev_email_outbox WHERE to_email = $1`, [email]);
-  } finally {
-    await pool.query(`CREATE TRIGGER action_no_delete BEFORE DELETE ON action
-                      FOR EACH ROW EXECUTE FUNCTION action_no_mutation()`);
-    await pool.query(`CREATE TRIGGER action_no_update BEFORE UPDATE ON action
-                      FOR EACH ROW EXECUTE FUNCTION action_no_mutation()`);
-  }
+  });
 }
 
 export async function fetchProfileByEmail(email: string): Promise<{
@@ -227,13 +246,10 @@ export async function fakeRecentActionsForUser(
 }
 
 /**
- * Drop the append-only trigger, wipe action rows for the user, and restore.
- * Test-only — never run against a production DB. The trigger is the
- * one created in drizzle/manual/0001_constraints.sql.
+ * Wipe action rows for the user. Test-only — never run against a production DB.
  */
 export async function clearActionsForUser(userId: string): Promise<void> {
-  await pgQuery("DROP TRIGGER IF EXISTS action_no_delete ON action");
-  await pgQuery(`DELETE FROM action WHERE user_id = $1`, [userId]);
-  await pgQuery(`CREATE TRIGGER action_no_delete BEFORE DELETE ON action
-                 FOR EACH ROW EXECUTE FUNCTION action_no_mutation()`);
+  await withActionTriggersDisabled(async () => {
+    await pool.query(`DELETE FROM action WHERE user_id = $1`, [userId]);
+  });
 }
