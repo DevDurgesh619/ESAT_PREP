@@ -92,6 +92,21 @@ Format:
 - Decision: `drizzle/manual/*.sql` files run after drizzle-kit migrations, in lexicographic order, by `scripts/migrate.ts`.
 - Reasoning: drizzle-kit doesn't generate triggers, partial-unique indexes, or REVOKE statements cleanly. Keeping these in versioned SQL alongside the auto-generated migrations preserves replayability without forking drizzle-kit's flow.
 
+## 2026-05-10 — Stage A — Topic taxonomy source version
+
+- Decision: Taxonomy built from UAT-UK ESAT Content Specification, April 2025 (cover: "for assessment in October 2025 and January 2026"). Recorded in `content/topic_taxonomy.json` `source` and `source_url` fields. Companion methodology in `content/topic_taxonomy_audit.md`.
+- Reasoning: UAT-UK historically publishes a yearly spec update around April. The April 2025 edition is what's in scope for the 2026 sittings the prototype targets. Re-validate the taxonomy when the April 2026 spec is published — diff likely affects Topic.name and possibly adds/removes Level-2 rows; slugs are immutable per spec §3.3.
+
+## 2026-05-10 — Stage A — `is_examinable` is uniformly true in v1 of the taxonomy
+
+- Decision: Every Topic row in `content/topic_taxonomy.json` has `is_examinable = true`.
+- Reasoning: The April 2025 ESAT spec doesn't currently distinguish examinable from assumed prior knowledge in a way that produces non-examinable rows in our captured set. The schema field (spec §2.8) is preserved for future use — e.g., a future spec edition adding a non-assessed background section, or cross-module dependency tracking where a topic is referenced but not directly tested. Not actively differentiating rows yet; do not query on `is_examinable = false` expecting non-empty results until a future spec edition introduces them.
+
+## 2026-05-10 — Stage A — Oxford ESAT requirements: verified, seeded
+
+- Decision: Flipped `seed_skip` to `false` for `oxford:H100`, `oxford:F300`, `oxford:V500`, `oxford:B900` in `content/courses.json` and re-ran the courses seed. All four rows now in `course_requirement`.
+- Reasoning: User verified against Phase 1 and Phase 3 research that Oxford has adopted ESAT for 2027 entry across these courses; PAT and BMSAT are retired. Resolves the "ambiguity 3" hold from the Stage A plan. The earlier "PAT items as legitimate prototype content" decision still stands — PAT items in the prototype source mix are legacy items used because they cover the right syllabus, not because Oxford still uses PAT.
+
 ## 2026-05-10 — Stage A — Housekeeping (committed)
 
 - Decision: Renamed `spec/00_foundation_spec.md\ .md` → `spec/00_foundation_spec.md`; renamed `Research/` → `research/`; initialized git repository.
@@ -110,5 +125,5 @@ Tracked here for visibility — do not block prototype build but must be resolve
 - [ ] Launch pricing within $500–$1,000 confirmed (per Phase 4).
 - [ ] First-cohort recruitment plan in place.
 - [ ] Counsellor conversations scheduled at top 3–4 schools.
-- [ ] Verify Oxford ESAT requirements (decision held above).
+- [x] Verify Oxford ESAT requirements — confirmed 2026-05-10 (Phase 1 + Phase 3 research).
 - [ ] Apply v2.1 spec correction: drop `cbse_aissce` from §2.4 enum.

@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "spec_reference": "spec §4.2",
+    "spec_reference": "spec \u00a74.2",
     "notes": [
-      "Composite IDs '<university>:<ucas_code>'. Oxford rows are HELD: seed_skip = true pending verification (spec §3 ambiguity 3).",
-      "Spec §4.2 lists Oxford courses as ESAT-required; Oxford historically uses PAT. User is verifying against Phase 1 deliverable + current UAT-UK / Oxford pages. Once verified: flip seed_skip to false. If unverified: log a v2.1 spec correction removing the Oxford rows.",
+      "Composite IDs '<university>:<ucas_code>'. Oxford rows are HELD: seed_skip = true pending verification (spec \u00a73 ambiguity 3).",
+      "Spec \u00a74.2 lists Oxford courses as ESAT-required; Oxford historically uses PAT. User is verifying against Phase 1 deliverable + current UAT-UK / Oxford pages. Once verified: flip seed_skip to false. If unverified: log a v2.1 spec correction removing the Oxford rows.",
       "last_verified_at values are ISO timestamps; for prototype seed all use 2026-05-10."
     ]
   },
@@ -13,7 +13,11 @@
       "university": "cambridge",
       "ucas_course_code": "H100",
       "course_name": "Engineering",
-      "required_modules": ["m1", "m2", "phys"],
+      "required_modules": [
+        "m1",
+        "m2",
+        "phys"
+      ],
       "choice_module_sets": [],
       "total_modules_required": 3,
       "effective_from": "oct_2024",
@@ -26,8 +30,23 @@
       "university": "cambridge",
       "ucas_course_code": "H810",
       "course_name": "Chemical Engineering and Biotechnology",
-      "required_modules": ["m1"],
-      "choice_module_sets": [["m2", "bio", "chem", "phys"], ["m2", "bio", "chem", "phys"]],
+      "required_modules": [
+        "m1"
+      ],
+      "choice_module_sets": [
+        [
+          "m2",
+          "bio",
+          "chem",
+          "phys"
+        ],
+        [
+          "m2",
+          "bio",
+          "chem",
+          "phys"
+        ]
+      ],
       "total_modules_required": 3,
       "effective_from": "oct_2024",
       "source_url": "https://www.undergraduate.study.cam.ac.uk/courses/chemical-engineering",
@@ -39,8 +58,23 @@
       "university": "cambridge",
       "ucas_course_code": "BCF0",
       "course_name": "Natural Sciences",
-      "required_modules": ["m1"],
-      "choice_module_sets": [["m2", "bio", "chem", "phys"], ["m2", "bio", "chem", "phys"]],
+      "required_modules": [
+        "m1"
+      ],
+      "choice_module_sets": [
+        [
+          "m2",
+          "bio",
+          "chem",
+          "phys"
+        ],
+        [
+          "m2",
+          "bio",
+          "chem",
+          "phys"
+        ]
+      ],
       "total_modules_required": 3,
       "effective_from": "oct_2024",
       "source_url": "https://www.undergraduate.study.cam.ac.uk/courses/natural-sciences",
@@ -52,21 +86,39 @@
       "university": "cambridge",
       "ucas_course_code": "D100",
       "course_name": "Veterinary Medicine",
-      "required_modules": ["m1"],
-      "choice_module_sets": [["m2", "bio", "chem", "phys"], ["m2", "bio", "chem", "phys"]],
+      "required_modules": [
+        "m1"
+      ],
+      "choice_module_sets": [
+        [
+          "m2",
+          "bio",
+          "chem",
+          "phys"
+        ],
+        [
+          "m2",
+          "bio",
+          "chem",
+          "phys"
+        ]
+      ],
       "total_modules_required": 3,
       "effective_from": "oct_2024",
       "source_url": "https://www.undergraduate.study.cam.ac.uk/courses/veterinary-medicine",
       "last_verified_at": "2026-05-10T00:00:00Z",
       "seed_skip": false
     },
-
     {
       "id": "imperial:H400",
       "university": "imperial",
       "ucas_course_code": "H400",
       "course_name": "Aeronautical Engineering",
-      "required_modules": ["m1", "m2", "phys"],
+      "required_modules": [
+        "m1",
+        "m2",
+        "phys"
+      ],
       "choice_module_sets": [],
       "total_modules_required": 3,
       "effective_from": "oct_2026",
@@ -79,7 +131,11 @@
       "university": "imperial",
       "ucas_course_code": "H801",
       "course_name": "Chemical Engineering",
-      "required_modules": ["m1", "m2", "chem"],
+      "required_modules": [
+        "m1",
+        "m2",
+        "chem"
+      ],
       "choice_module_sets": [],
       "total_modules_required": 3,
       "effective_from": "oct_2026",
@@ -92,7 +148,11 @@
       "university": "imperial",
       "ucas_course_code": "H200",
       "course_name": "Civil and Environmental Engineering",
-      "required_modules": ["m1", "m2", "phys"],
+      "required_modules": [
+        "m1",
+        "m2",
+        "phys"
+      ],
       "choice_module_sets": [],
       "total_modules_required": 3,
       "effective_from": "oct_2026",
@@ -105,7 +165,11 @@
       "university": "imperial",
       "ucas_course_code": "H171",
       "course_name": "Dyson School of Design Engineering",
-      "required_modules": ["m1", "m2", "phys"],
+      "required_modules": [
+        "m1",
+        "m2",
+        "phys"
+      ],
       "choice_module_sets": [],
       "total_modules_required": 3,
       "effective_from": "oct_2026",
@@ -118,7 +182,11 @@
       "university": "imperial",
       "ucas_course_code": "H600",
       "course_name": "Electrical and Electronic Engineering",
-      "required_modules": ["m1", "m2", "phys"],
+      "required_modules": [
+        "m1",
+        "m2",
+        "phys"
+      ],
       "choice_module_sets": [],
       "total_modules_required": 3,
       "effective_from": "oct_2026",
@@ -131,7 +199,11 @@
       "university": "imperial",
       "ucas_course_code": "C100",
       "course_name": "Life Sciences",
-      "required_modules": ["m1", "bio", "chem"],
+      "required_modules": [
+        "m1",
+        "bio",
+        "chem"
+      ],
       "choice_module_sets": [],
       "total_modules_required": 3,
       "effective_from": "oct_2026",
@@ -144,7 +216,11 @@
       "university": "imperial",
       "ucas_course_code": "H300",
       "course_name": "Mechanical Engineering",
-      "required_modules": ["m1", "m2", "phys"],
+      "required_modules": [
+        "m1",
+        "m2",
+        "phys"
+      ],
       "choice_module_sets": [],
       "total_modules_required": 3,
       "effective_from": "oct_2026",
@@ -157,7 +233,11 @@
       "university": "imperial",
       "ucas_course_code": "F300",
       "course_name": "Physics",
-      "required_modules": ["m1", "m2", "phys"],
+      "required_modules": [
+        "m1",
+        "m2",
+        "phys"
+      ],
       "choice_module_sets": [],
       "total_modules_required": 3,
       "effective_from": "oct_2026",
@@ -165,14 +245,28 @@
       "last_verified_at": "2026-05-10T00:00:00Z",
       "seed_skip": false
     },
-
     {
       "id": "ucl:H600",
       "university": "ucl",
       "ucas_course_code": "H600",
       "course_name": "Electronic and Electrical Engineering BEng",
-      "required_modules": ["m1"],
-      "choice_module_sets": [["m2", "phys", "chem", "bio"], ["m2", "phys", "chem", "bio"]],
+      "required_modules": [
+        "m1"
+      ],
+      "choice_module_sets": [
+        [
+          "m2",
+          "phys",
+          "chem",
+          "bio"
+        ],
+        [
+          "m2",
+          "phys",
+          "chem",
+          "bio"
+        ]
+      ],
       "total_modules_required": 3,
       "effective_from": "oct_2024",
       "source_url": "https://www.ucl.ac.uk/prospective-students/undergraduate/degrees/electronic-electrical-engineering-beng",
@@ -184,70 +278,105 @@
       "university": "ucl",
       "ucas_course_code": "H601",
       "course_name": "Electronic and Electrical Engineering MEng",
-      "required_modules": ["m1"],
-      "choice_module_sets": [["m2", "phys", "chem", "bio"], ["m2", "phys", "chem", "bio"]],
+      "required_modules": [
+        "m1"
+      ],
+      "choice_module_sets": [
+        [
+          "m2",
+          "phys",
+          "chem",
+          "bio"
+        ],
+        [
+          "m2",
+          "phys",
+          "chem",
+          "bio"
+        ]
+      ],
       "total_modules_required": 3,
       "effective_from": "oct_2024",
       "source_url": "https://www.ucl.ac.uk/prospective-students/undergraduate/degrees/electronic-electrical-engineering-meng",
       "last_verified_at": "2026-05-10T00:00:00Z",
       "seed_skip": false
     },
-
     {
       "id": "oxford:H100",
       "university": "oxford",
       "ucas_course_code": "H100",
       "course_name": "Engineering Science",
-      "required_modules": ["m1", "m2", "phys"],
+      "required_modules": [
+        "m1",
+        "m2",
+        "phys"
+      ],
       "choice_module_sets": [],
       "total_modules_required": 3,
       "effective_from": "oct_2026",
       "source_url": "https://www.ox.ac.uk/admissions/undergraduate/courses/course-listing/engineering-science",
       "last_verified_at": "2026-05-10T00:00:00Z",
-      "seed_skip": true,
-      "seed_skip_reason": "Spec §4.2 lists this as ESAT-required, but Oxford historically uses PAT. Pending user verification."
+      "seed_skip": false
     },
     {
       "id": "oxford:F300",
       "university": "oxford",
       "ucas_course_code": "F300",
       "course_name": "Physics",
-      "required_modules": ["m1", "m2", "phys"],
+      "required_modules": [
+        "m1",
+        "m2",
+        "phys"
+      ],
       "choice_module_sets": [],
       "total_modules_required": 3,
       "effective_from": "oct_2026",
       "source_url": "https://www.ox.ac.uk/admissions/undergraduate/courses/course-listing/physics",
       "last_verified_at": "2026-05-10T00:00:00Z",
-      "seed_skip": true,
-      "seed_skip_reason": "Pending user verification (Oxford uses PAT historically)."
+      "seed_skip": false
     },
     {
       "id": "oxford:V500",
       "university": "oxford",
       "ucas_course_code": "V500",
       "course_name": "Physics and Philosophy",
-      "required_modules": ["m1", "m2", "phys"],
+      "required_modules": [
+        "m1",
+        "m2",
+        "phys"
+      ],
       "choice_module_sets": [],
       "total_modules_required": 3,
       "effective_from": "oct_2026",
       "source_url": "https://www.ox.ac.uk/admissions/undergraduate/courses/course-listing/physics-and-philosophy",
       "last_verified_at": "2026-05-10T00:00:00Z",
-      "seed_skip": true,
-      "seed_skip_reason": "Pending user verification."
+      "seed_skip": false
     },
     {
       "id": "oxford:B900",
       "university": "oxford",
       "ucas_course_code": "B900",
       "course_name": "Biomedical Sciences",
-      "required_modules": ["m1"],
-      "choice_module_sets": [["bio", "chem", "phys"], ["bio", "chem", "phys"]],
+      "required_modules": [
+        "m1"
+      ],
+      "choice_module_sets": [
+        [
+          "bio",
+          "chem",
+          "phys"
+        ],
+        [
+          "bio",
+          "chem",
+          "phys"
+        ]
+      ],
       "total_modules_required": 3,
       "effective_from": "oct_2026",
       "source_url": "https://www.ox.ac.uk/admissions/undergraduate/courses/course-listing/biomedical-sciences",
       "last_verified_at": "2026-05-10T00:00:00Z",
-      "seed_skip": true,
-      "seed_skip_reason": "Pending user verification."
+      "seed_skip": false
     }
   ]
 }

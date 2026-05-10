@@ -1,0 +1,3258 @@
+{
+  "version": "1.0",
+  "source": "UAT-UK ESAT Content Specification, April 2025",
+  "source_url": "https://uat-wp.s3.eu-west-2.amazonaws.com/wp-content/uploads/2025/04/30103004/ESAT_Content_Specification_April2025.pdf",
+  "captured_at": "2026-05-10",
+  "topics": [
+    {
+      "slug": "m1",
+      "name": "Mathematics 1",
+      "module": "m1",
+      "level": 0,
+      "parent_slug": null,
+      "is_examinable": true,
+      "spec_reference": null,
+      "display_order": 1
+    },
+    {
+      "slug": "m1.units",
+      "name": "Units",
+      "module": "m1",
+      "level": 1,
+      "parent_slug": "m1",
+      "is_examinable": true,
+      "spec_reference": "M1",
+      "display_order": 1
+    },
+    {
+      "slug": "m1.units.standard_and_compound_units",
+      "name": "Standard and compound units",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.units",
+      "is_examinable": true,
+      "spec_reference": "M1.1",
+      "display_order": 1
+    },
+    {
+      "slug": "m1.units.conversion_between_units",
+      "name": "Conversion between units",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.units",
+      "is_examinable": true,
+      "spec_reference": "M1.2",
+      "display_order": 2
+    },
+    {
+      "slug": "m1.number",
+      "name": "Number",
+      "module": "m1",
+      "level": 1,
+      "parent_slug": "m1",
+      "is_examinable": true,
+      "spec_reference": "M2",
+      "display_order": 2
+    },
+    {
+      "slug": "m1.number.ordering_and_inequality_symbols",
+      "name": "Ordering numbers and inequality symbols",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.number",
+      "is_examinable": true,
+      "spec_reference": "M2.1",
+      "display_order": 1
+    },
+    {
+      "slug": "m1.number.four_operations_and_place_value",
+      "name": "Four operations and place value",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.number",
+      "is_examinable": true,
+      "spec_reference": "M2.2",
+      "display_order": 2
+    },
+    {
+      "slug": "m1.number.primes_factors_multiples",
+      "name": "Primes, factors, multiples and prime factorisation",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.number",
+      "is_examinable": true,
+      "spec_reference": "M2.3",
+      "display_order": 3
+    },
+    {
+      "slug": "m1.number.inverse_operations_and_order_of_operations",
+      "name": "Inverse operations and order of operations",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.number",
+      "is_examinable": true,
+      "spec_reference": "M2.4",
+      "display_order": 4
+    },
+    {
+      "slug": "m1.number.systematic_listing_strategies",
+      "name": "Systematic listing strategies",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.number",
+      "is_examinable": true,
+      "spec_reference": "M2.5",
+      "display_order": 5
+    },
+    {
+      "slug": "m1.number.squares_cubes_and_roots",
+      "name": "Squares, cubes and roots",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.number",
+      "is_examinable": true,
+      "spec_reference": "M2.6",
+      "display_order": 6
+    },
+    {
+      "slug": "m1.number.index_laws",
+      "name": "Index laws",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.number",
+      "is_examinable": true,
+      "spec_reference": "M2.7",
+      "display_order": 7
+    },
+    {
+      "slug": "m1.number.standard_form",
+      "name": "Standard form",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.number",
+      "is_examinable": true,
+      "spec_reference": "M2.8",
+      "display_order": 8
+    },
+    {
+      "slug": "m1.number.fractions_decimals_percentages",
+      "name": "Converting between fractions, decimals and percentages",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.number",
+      "is_examinable": true,
+      "spec_reference": "M2.9",
+      "display_order": 9
+    },
+    {
+      "slug": "m1.number.equivalent_fractions_and_interchange",
+      "name": "Equivalent fractions and interchange between forms",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.number",
+      "is_examinable": true,
+      "spec_reference": "M2.10",
+      "display_order": 10
+    },
+    {
+      "slug": "m1.number.surds_and_exact_calculations",
+      "name": "Surds and exact calculations",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.number",
+      "is_examinable": true,
+      "spec_reference": "M2.11",
+      "display_order": 11
+    },
+    {
+      "slug": "m1.number.upper_and_lower_bounds",
+      "name": "Upper and lower bounds",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.number",
+      "is_examinable": true,
+      "spec_reference": "M2.12",
+      "display_order": 12
+    },
+    {
+      "slug": "m1.number.rounding_and_error_intervals",
+      "name": "Rounding and error intervals",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.number",
+      "is_examinable": true,
+      "spec_reference": "M2.13",
+      "display_order": 13
+    },
+    {
+      "slug": "m1.number.approximation_and_estimation",
+      "name": "Approximation and estimation",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.number",
+      "is_examinable": true,
+      "spec_reference": "M2.14",
+      "display_order": 14
+    },
+    {
+      "slug": "m1.ratio_and_proportion",
+      "name": "Ratio and proportion",
+      "module": "m1",
+      "level": 1,
+      "parent_slug": "m1",
+      "is_examinable": true,
+      "spec_reference": "M3",
+      "display_order": 3
+    },
+    {
+      "slug": "m1.ratio_and_proportion.scale_factors_and_diagrams",
+      "name": "Scale factors, scale diagrams and maps",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.ratio_and_proportion",
+      "is_examinable": true,
+      "spec_reference": "M3.1",
+      "display_order": 1
+    },
+    {
+      "slug": "m1.ratio_and_proportion.quantity_as_fraction",
+      "name": "Expressing a quantity as a fraction of another",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.ratio_and_proportion",
+      "is_examinable": true,
+      "spec_reference": "M3.2",
+      "display_order": 2
+    },
+    {
+      "slug": "m1.ratio_and_proportion.ratio_notation",
+      "name": "Ratio notation",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.ratio_and_proportion",
+      "is_examinable": true,
+      "spec_reference": "M3.3",
+      "display_order": 3
+    },
+    {
+      "slug": "m1.ratio_and_proportion.dividing_in_given_ratio",
+      "name": "Dividing a quantity in a given ratio",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.ratio_and_proportion",
+      "is_examinable": true,
+      "spec_reference": "M3.4",
+      "display_order": 4
+    },
+    {
+      "slug": "m1.ratio_and_proportion.applying_ratio_to_real_contexts",
+      "name": "Applying ratio to real contexts",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.ratio_and_proportion",
+      "is_examinable": true,
+      "spec_reference": "M3.5",
+      "display_order": 5
+    },
+    {
+      "slug": "m1.ratio_and_proportion.proportion_and_linear_functions",
+      "name": "Proportion and links to fractions and linear functions",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.ratio_and_proportion",
+      "is_examinable": true,
+      "spec_reference": "M3.6",
+      "display_order": 6
+    },
+    {
+      "slug": "m1.ratio_and_proportion.fractions_in_ratio_problems",
+      "name": "Fractions in ratio problems",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.ratio_and_proportion",
+      "is_examinable": true,
+      "spec_reference": "M3.7",
+      "display_order": 7
+    },
+    {
+      "slug": "m1.ratio_and_proportion.percentages_and_percentage_change",
+      "name": "Percentages and percentage change",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.ratio_and_proportion",
+      "is_examinable": true,
+      "spec_reference": "M3.8",
+      "display_order": 8
+    },
+    {
+      "slug": "m1.ratio_and_proportion.direct_and_inverse_proportion",
+      "name": "Direct and inverse proportion",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.ratio_and_proportion",
+      "is_examinable": true,
+      "spec_reference": "M3.9",
+      "display_order": 9
+    },
+    {
+      "slug": "m1.ratio_and_proportion.lengths_areas_volumes_similarity",
+      "name": "Comparing lengths, areas and volumes by similarity",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.ratio_and_proportion",
+      "is_examinable": true,
+      "spec_reference": "M3.10",
+      "display_order": 10
+    },
+    {
+      "slug": "m1.ratio_and_proportion.growth_and_decay",
+      "name": "Growth and decay including compound interest",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.ratio_and_proportion",
+      "is_examinable": true,
+      "spec_reference": "M3.11",
+      "display_order": 11
+    },
+    {
+      "slug": "m1.algebra",
+      "name": "Algebra",
+      "module": "m1",
+      "level": 1,
+      "parent_slug": "m1",
+      "is_examinable": true,
+      "spec_reference": "M4",
+      "display_order": 4
+    },
+    {
+      "slug": "m1.algebra.algebraic_notation",
+      "name": "Algebraic notation",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.algebra",
+      "is_examinable": true,
+      "spec_reference": "M4.1",
+      "display_order": 1
+    },
+    {
+      "slug": "m1.algebra.index_laws_in_algebra",
+      "name": "Index laws in algebra",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.algebra",
+      "is_examinable": true,
+      "spec_reference": "M4.2",
+      "display_order": 2
+    },
+    {
+      "slug": "m1.algebra.substitution_and_vocabulary",
+      "name": "Substitution and algebraic vocabulary",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.algebra",
+      "is_examinable": true,
+      "spec_reference": "M4.3",
+      "display_order": 3
+    },
+    {
+      "slug": "m1.algebra.manipulating_and_expanding",
+      "name": "Collecting like terms, factoring out, and expanding brackets",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.algebra",
+      "is_examinable": true,
+      "spec_reference": "M4.4",
+      "display_order": 4
+    },
+    {
+      "slug": "m1.algebra.factorising_quadratics",
+      "name": "Factorising quadratic expressions",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.algebra",
+      "is_examinable": true,
+      "spec_reference": "M4.5",
+      "display_order": 5
+    },
+    {
+      "slug": "m1.algebra.simplifying_expressions",
+      "name": "Simplifying algebraic and rational expressions",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.algebra",
+      "is_examinable": true,
+      "spec_reference": "M4.6",
+      "display_order": 6
+    },
+    {
+      "slug": "m1.algebra.rearranging_formulae",
+      "name": "Rearranging formulae",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.algebra",
+      "is_examinable": true,
+      "spec_reference": "M4.7",
+      "display_order": 7
+    },
+    {
+      "slug": "m1.algebra.equations_vs_identities",
+      "name": "Equations versus identities",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.algebra",
+      "is_examinable": true,
+      "spec_reference": "M4.8",
+      "display_order": 8
+    },
+    {
+      "slug": "m1.algebra.coordinates",
+      "name": "Coordinates in all four quadrants",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.algebra",
+      "is_examinable": true,
+      "spec_reference": "M4.9",
+      "display_order": 9
+    },
+    {
+      "slug": "m1.algebra.linear_functions_and_lines",
+      "name": "Linear functions and equations of straight lines",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.algebra",
+      "is_examinable": true,
+      "spec_reference": "M4.10",
+      "display_order": 10
+    },
+    {
+      "slug": "m1.algebra.quadratic_functions_and_completing_square",
+      "name": "Quadratic functions and completing the square",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.algebra",
+      "is_examinable": true,
+      "spec_reference": "M4.11",
+      "display_order": 11
+    },
+    {
+      "slug": "m1.algebra.graphs_of_standard_functions",
+      "name": "Graphs of standard functions",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.algebra",
+      "is_examinable": true,
+      "spec_reference": "M4.12",
+      "display_order": 12
+    },
+    {
+      "slug": "m1.algebra.interpreting_graphs_in_context",
+      "name": "Interpreting graphs in real contexts",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.algebra",
+      "is_examinable": true,
+      "spec_reference": "M4.13",
+      "display_order": 13
+    },
+    {
+      "slug": "m1.algebra.gradients_and_areas_under_graphs",
+      "name": "Gradients and areas under graphs",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.algebra",
+      "is_examinable": true,
+      "spec_reference": "M4.14",
+      "display_order": 14
+    },
+    {
+      "slug": "m1.algebra.simultaneous_equations",
+      "name": "Simultaneous equations",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.algebra",
+      "is_examinable": true,
+      "spec_reference": "M4.15",
+      "display_order": 15
+    },
+    {
+      "slug": "m1.algebra.solving_quadratic_equations",
+      "name": "Solving quadratic equations",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.algebra",
+      "is_examinable": true,
+      "spec_reference": "M4.16",
+      "display_order": 16
+    },
+    {
+      "slug": "m1.algebra.linear_inequalities",
+      "name": "Linear inequalities",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.algebra",
+      "is_examinable": true,
+      "spec_reference": "M4.17",
+      "display_order": 17
+    },
+    {
+      "slug": "m1.algebra.generating_sequences",
+      "name": "Generating sequence terms",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.algebra",
+      "is_examinable": true,
+      "spec_reference": "M4.18",
+      "display_order": 18
+    },
+    {
+      "slug": "m1.algebra.nth_term",
+      "name": "nth term of linear and quadratic sequences",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.algebra",
+      "is_examinable": true,
+      "spec_reference": "M4.19",
+      "display_order": 19
+    },
+    {
+      "slug": "m1.geometry",
+      "name": "Geometry",
+      "module": "m1",
+      "level": 1,
+      "parent_slug": "m1",
+      "is_examinable": true,
+      "spec_reference": "M5",
+      "display_order": 5
+    },
+    {
+      "slug": "m1.geometry.terminology_and_notation",
+      "name": "Geometric terminology and notation",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.geometry",
+      "is_examinable": true,
+      "spec_reference": "M5.1",
+      "display_order": 1
+    },
+    {
+      "slug": "m1.geometry.angle_properties",
+      "name": "Angle properties of lines and polygons",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.geometry",
+      "is_examinable": true,
+      "spec_reference": "M5.2",
+      "display_order": 2
+    },
+    {
+      "slug": "m1.geometry.properties_triangles_quadrilaterals",
+      "name": "Properties of triangles and quadrilaterals",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.geometry",
+      "is_examinable": true,
+      "spec_reference": "M5.3",
+      "display_order": 3
+    },
+    {
+      "slug": "m1.geometry.triangle_congruence",
+      "name": "Triangle congruence criteria",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.geometry",
+      "is_examinable": true,
+      "spec_reference": "M5.4",
+      "display_order": 4
+    },
+    {
+      "slug": "m1.geometry.applying_congruence_similarity",
+      "name": "Applying congruence and similarity to angles and sides",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.geometry",
+      "is_examinable": true,
+      "spec_reference": "M5.5",
+      "display_order": 5
+    },
+    {
+      "slug": "m1.geometry.transformations",
+      "name": "Transformations of shapes",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.geometry",
+      "is_examinable": true,
+      "spec_reference": "M5.6",
+      "display_order": 6
+    },
+    {
+      "slug": "m1.geometry.pythagoras",
+      "name": "Pythagoras' theorem in 2D and 3D",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.geometry",
+      "is_examinable": true,
+      "spec_reference": "M5.7",
+      "display_order": 7
+    },
+    {
+      "slug": "m1.geometry.circle_terminology",
+      "name": "Circle terminology",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.geometry",
+      "is_examinable": true,
+      "spec_reference": "M5.8",
+      "display_order": 8
+    },
+    {
+      "slug": "m1.geometry.circle_theorems",
+      "name": "Circle theorems",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.geometry",
+      "is_examinable": true,
+      "spec_reference": "M5.9",
+      "display_order": 9
+    },
+    {
+      "slug": "m1.geometry.geometry_on_coordinate_axes",
+      "name": "Geometrical problems on coordinate axes",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.geometry",
+      "is_examinable": true,
+      "spec_reference": "M5.10",
+      "display_order": 10
+    },
+    {
+      "slug": "m1.geometry.three_dimensional_solids_terminology",
+      "name": "Terminology of 3D solids",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.geometry",
+      "is_examinable": true,
+      "spec_reference": "M5.11",
+      "display_order": 11
+    },
+    {
+      "slug": "m1.geometry.plans_and_elevations",
+      "name": "Plans and elevations of 3D shapes",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.geometry",
+      "is_examinable": true,
+      "spec_reference": "M5.12",
+      "display_order": 12
+    },
+    {
+      "slug": "m1.geometry.maps_and_bearings",
+      "name": "Maps, scale drawings and bearings",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.geometry",
+      "is_examinable": true,
+      "spec_reference": "M5.13",
+      "display_order": 13
+    },
+    {
+      "slug": "m1.geometry.areas_and_volumes_standard",
+      "name": "Areas of plane shapes and volumes of right prisms",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.geometry",
+      "is_examinable": true,
+      "spec_reference": "M5.14",
+      "display_order": 14
+    },
+    {
+      "slug": "m1.geometry.perimeter_area_volume_formulae",
+      "name": "Perimeter, area, surface area and volume formulae",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.geometry",
+      "is_examinable": true,
+      "spec_reference": "M5.15",
+      "display_order": 15
+    },
+    {
+      "slug": "m1.geometry.arcs_and_sectors",
+      "name": "Arc lengths and areas of sectors",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.geometry",
+      "is_examinable": true,
+      "spec_reference": "M5.16",
+      "display_order": 16
+    },
+    {
+      "slug": "m1.geometry.congruence_similarity_scaling",
+      "name": "Length, area and volume scaling under similarity",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.geometry",
+      "is_examinable": true,
+      "spec_reference": "M5.17",
+      "display_order": 17
+    },
+    {
+      "slug": "m1.geometry.right_angled_trigonometry",
+      "name": "Right-angled trigonometry and exact values",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.geometry",
+      "is_examinable": true,
+      "spec_reference": "M5.18",
+      "display_order": 18
+    },
+    {
+      "slug": "m1.geometry.vectors",
+      "name": "Vectors",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.geometry",
+      "is_examinable": true,
+      "spec_reference": "M5.19",
+      "display_order": 19
+    },
+    {
+      "slug": "m1.statistics",
+      "name": "Statistics",
+      "module": "m1",
+      "level": 1,
+      "parent_slug": "m1",
+      "is_examinable": true,
+      "spec_reference": "M6",
+      "display_order": 6
+    },
+    {
+      "slug": "m1.statistics.tables_and_charts",
+      "name": "Tables, charts and diagrams for categorical and discrete data",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.statistics",
+      "is_examinable": true,
+      "spec_reference": "M6.1",
+      "display_order": 1
+    },
+    {
+      "slug": "m1.statistics.histograms_and_cumulative_frequency",
+      "name": "Histograms and cumulative frequency graphs",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.statistics",
+      "is_examinable": true,
+      "spec_reference": "M6.2",
+      "display_order": 2
+    },
+    {
+      "slug": "m1.statistics.measures_of_central_tendency_and_spread",
+      "name": "Measures of central tendency and spread",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.statistics",
+      "is_examinable": true,
+      "spec_reference": "M6.3",
+      "display_order": 3
+    },
+    {
+      "slug": "m1.statistics.scatter_graphs_and_correlation",
+      "name": "Scatter graphs and correlation",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.statistics",
+      "is_examinable": true,
+      "spec_reference": "M6.4",
+      "display_order": 4
+    },
+    {
+      "slug": "m1.probability",
+      "name": "Probability",
+      "module": "m1",
+      "level": 1,
+      "parent_slug": "m1",
+      "is_examinable": true,
+      "spec_reference": "M7",
+      "display_order": 7
+    },
+    {
+      "slug": "m1.probability.frequency_tables_and_trees",
+      "name": "Frequency tables and frequency trees",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.probability",
+      "is_examinable": true,
+      "spec_reference": "M7.1",
+      "display_order": 1
+    },
+    {
+      "slug": "m1.probability.randomness_and_expected_outcomes",
+      "name": "Randomness, fairness and expected outcomes",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.probability",
+      "is_examinable": true,
+      "spec_reference": "M7.2",
+      "display_order": 2
+    },
+    {
+      "slug": "m1.probability.relative_frequency_and_scale",
+      "name": "Relative frequency and the probability scale",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.probability",
+      "is_examinable": true,
+      "spec_reference": "M7.3",
+      "display_order": 3
+    },
+    {
+      "slug": "m1.probability.exhaustive_and_mutually_exclusive",
+      "name": "Exhaustive and mutually exclusive events",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.probability",
+      "is_examinable": true,
+      "spec_reference": "M7.4",
+      "display_order": 4
+    },
+    {
+      "slug": "m1.probability.enumerating_sets",
+      "name": "Enumerating sets with tables, Venn and tree diagrams",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.probability",
+      "is_examinable": true,
+      "spec_reference": "M7.5",
+      "display_order": 5
+    },
+    {
+      "slug": "m1.probability.theoretical_possibility_spaces",
+      "name": "Theoretical possibility spaces",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.probability",
+      "is_examinable": true,
+      "spec_reference": "M7.6",
+      "display_order": 6
+    },
+    {
+      "slug": "m1.probability.combined_and_conditional_probability",
+      "name": "Combined and conditional probability",
+      "module": "m1",
+      "level": 2,
+      "parent_slug": "m1.probability",
+      "is_examinable": true,
+      "spec_reference": "M7.7",
+      "display_order": 7
+    },
+    {
+      "slug": "m2",
+      "name": "Mathematics 2",
+      "module": "m2",
+      "level": 0,
+      "parent_slug": null,
+      "is_examinable": true,
+      "spec_reference": null,
+      "display_order": 2
+    },
+    {
+      "slug": "m2.algebra_and_functions",
+      "name": "Algebra and functions",
+      "module": "m2",
+      "level": 1,
+      "parent_slug": "m2",
+      "is_examinable": true,
+      "spec_reference": "MM1",
+      "display_order": 1
+    },
+    {
+      "slug": "m2.algebra_and_functions.laws_of_indices",
+      "name": "Laws of indices for rational exponents",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.algebra_and_functions",
+      "is_examinable": true,
+      "spec_reference": "MM1.1",
+      "display_order": 1
+    },
+    {
+      "slug": "m2.algebra_and_functions.surds",
+      "name": "Use and manipulation of surds",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.algebra_and_functions",
+      "is_examinable": true,
+      "spec_reference": "MM1.2",
+      "display_order": 2
+    },
+    {
+      "slug": "m2.algebra_and_functions.quadratic_functions",
+      "name": "Quadratic functions, the discriminant and completing the square",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.algebra_and_functions",
+      "is_examinable": true,
+      "spec_reference": "MM1.3",
+      "display_order": 3
+    },
+    {
+      "slug": "m2.algebra_and_functions.simultaneous_equations_substitution",
+      "name": "Simultaneous equations by substitution",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.algebra_and_functions",
+      "is_examinable": true,
+      "spec_reference": "MM1.4",
+      "display_order": 4
+    },
+    {
+      "slug": "m2.algebra_and_functions.linear_and_quadratic_inequalities",
+      "name": "Linear and quadratic inequalities",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.algebra_and_functions",
+      "is_examinable": true,
+      "spec_reference": "MM1.5",
+      "display_order": 5
+    },
+    {
+      "slug": "m2.algebra_and_functions.polynomial_manipulation",
+      "name": "Polynomial manipulation, division, Factor and Remainder Theorems",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.algebra_and_functions",
+      "is_examinable": true,
+      "spec_reference": "MM1.6",
+      "display_order": 6
+    },
+    {
+      "slug": "m2.algebra_and_functions.functions_and_mappings",
+      "name": "Functions, mappings and properties of common functions",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.algebra_and_functions",
+      "is_examinable": true,
+      "spec_reference": "MM1.7",
+      "display_order": 7
+    },
+    {
+      "slug": "m2.sequences_and_series",
+      "name": "Sequences and series",
+      "module": "m2",
+      "level": 1,
+      "parent_slug": "m2",
+      "is_examinable": true,
+      "spec_reference": "MM2",
+      "display_order": 2
+    },
+    {
+      "slug": "m2.sequences_and_series.sequences",
+      "name": "Sequences defined by formula or recurrence",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.sequences_and_series",
+      "is_examinable": true,
+      "spec_reference": "MM2.1",
+      "display_order": 1
+    },
+    {
+      "slug": "m2.sequences_and_series.arithmetic_series",
+      "name": "Arithmetic series and the sum of the first n natural numbers",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.sequences_and_series",
+      "is_examinable": true,
+      "spec_reference": "MM2.2",
+      "display_order": 2
+    },
+    {
+      "slug": "m2.sequences_and_series.geometric_series",
+      "name": "Finite and convergent geometric series",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.sequences_and_series",
+      "is_examinable": true,
+      "spec_reference": "MM2.3",
+      "display_order": 3
+    },
+    {
+      "slug": "m2.sequences_and_series.binomial_expansion",
+      "name": "Binomial expansion for positive integer n",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.sequences_and_series",
+      "is_examinable": true,
+      "spec_reference": "MM2.4",
+      "display_order": 4
+    },
+    {
+      "slug": "m2.coordinate_geometry",
+      "name": "Coordinate geometry in the (x, y)-plane",
+      "module": "m2",
+      "level": 1,
+      "parent_slug": "m2",
+      "is_examinable": true,
+      "spec_reference": "MM3",
+      "display_order": 3
+    },
+    {
+      "slug": "m2.coordinate_geometry.equation_of_a_line",
+      "name": "Equation of a straight line and parallel/perpendicular conditions",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.coordinate_geometry",
+      "is_examinable": true,
+      "spec_reference": "MM3.1",
+      "display_order": 1
+    },
+    {
+      "slug": "m2.coordinate_geometry.equation_of_a_circle",
+      "name": "Equation of a circle in standard and general forms",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.coordinate_geometry",
+      "is_examinable": true,
+      "spec_reference": "MM3.2",
+      "display_order": 2
+    },
+    {
+      "slug": "m2.coordinate_geometry.circle_properties",
+      "name": "Circle properties",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.coordinate_geometry",
+      "is_examinable": true,
+      "spec_reference": "MM3.3",
+      "display_order": 3
+    },
+    {
+      "slug": "m2.trigonometry",
+      "name": "Trigonometry",
+      "module": "m2",
+      "level": 1,
+      "parent_slug": "m2",
+      "is_examinable": true,
+      "spec_reference": "MM4",
+      "display_order": 4
+    },
+    {
+      "slug": "m2.trigonometry.sine_cosine_rules_and_triangle_area",
+      "name": "Sine rule, cosine rule and area of a triangle",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.trigonometry",
+      "is_examinable": true,
+      "spec_reference": "MM4.1",
+      "display_order": 1
+    },
+    {
+      "slug": "m2.trigonometry.radians_arcs_and_sectors",
+      "name": "Radian measure, arc length, sector and segment area",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.trigonometry",
+      "is_examinable": true,
+      "spec_reference": "MM4.2",
+      "display_order": 2
+    },
+    {
+      "slug": "m2.trigonometry.exact_trig_values",
+      "name": "Exact values of sine, cosine and tangent",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.trigonometry",
+      "is_examinable": true,
+      "spec_reference": "MM4.3",
+      "display_order": 3
+    },
+    {
+      "slug": "m2.trigonometry.trig_graphs_and_symmetries",
+      "name": "Sine, cosine and tangent graphs, symmetries and periodicity",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.trigonometry",
+      "is_examinable": true,
+      "spec_reference": "MM4.4",
+      "display_order": 4
+    },
+    {
+      "slug": "m2.trigonometry.trig_identities",
+      "name": "Trigonometric identities",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.trigonometry",
+      "is_examinable": true,
+      "spec_reference": "MM4.5",
+      "display_order": 5
+    },
+    {
+      "slug": "m2.trigonometry.trig_equations",
+      "name": "Solving trigonometric equations in a given interval",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.trigonometry",
+      "is_examinable": true,
+      "spec_reference": "MM4.6",
+      "display_order": 6
+    },
+    {
+      "slug": "m2.exponentials_and_logarithms",
+      "name": "Exponentials and logarithms",
+      "module": "m2",
+      "level": 1,
+      "parent_slug": "m2",
+      "is_examinable": true,
+      "spec_reference": "MM5",
+      "display_order": 5
+    },
+    {
+      "slug": "m2.exponentials_and_logarithms.exponential_function",
+      "name": "Exponential function y = a^x and its graph",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.exponentials_and_logarithms",
+      "is_examinable": true,
+      "spec_reference": "MM5.1",
+      "display_order": 1
+    },
+    {
+      "slug": "m2.exponentials_and_logarithms.laws_of_logarithms",
+      "name": "Laws of logarithms",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.exponentials_and_logarithms",
+      "is_examinable": true,
+      "spec_reference": "MM5.2",
+      "display_order": 2
+    },
+    {
+      "slug": "m2.exponentials_and_logarithms.exponential_equations",
+      "name": "Solving equations of the form a^x = b",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.exponentials_and_logarithms",
+      "is_examinable": true,
+      "spec_reference": "MM5.3",
+      "display_order": 3
+    },
+    {
+      "slug": "m2.differentiation",
+      "name": "Differentiation",
+      "module": "m2",
+      "level": 1,
+      "parent_slug": "m2",
+      "is_examinable": true,
+      "spec_reference": "MM6",
+      "display_order": 6
+    },
+    {
+      "slug": "m2.differentiation.derivative_concept_and_notation",
+      "name": "The derivative as a gradient and rate of change, and notation",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.differentiation",
+      "is_examinable": true,
+      "spec_reference": "MM6.1",
+      "display_order": 1
+    },
+    {
+      "slug": "m2.differentiation.differentiation_of_rational_powers",
+      "name": "Differentiation of x^n for rational n",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.differentiation",
+      "is_examinable": true,
+      "spec_reference": "MM6.2",
+      "display_order": 2
+    },
+    {
+      "slug": "m2.differentiation.applications_of_differentiation",
+      "name": "Tangents, normals, stationary points, and increasing/decreasing functions",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.differentiation",
+      "is_examinable": true,
+      "spec_reference": "MM6.3",
+      "display_order": 3
+    },
+    {
+      "slug": "m2.integration",
+      "name": "Integration",
+      "module": "m2",
+      "level": 1,
+      "parent_slug": "m2",
+      "is_examinable": true,
+      "spec_reference": "MM7",
+      "display_order": 7
+    },
+    {
+      "slug": "m2.integration.definite_integration_and_area",
+      "name": "Definite integration and area between a curve and an axis",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.integration",
+      "is_examinable": true,
+      "spec_reference": "MM7.1",
+      "display_order": 1
+    },
+    {
+      "slug": "m2.integration.integration_of_rational_powers",
+      "name": "Integration of x^n for rational n, n != -1",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.integration",
+      "is_examinable": true,
+      "spec_reference": "MM7.2",
+      "display_order": 2
+    },
+    {
+      "slug": "m2.integration.fundamental_theorem_of_calculus",
+      "name": "Fundamental Theorem of Calculus",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.integration",
+      "is_examinable": true,
+      "spec_reference": "MM7.3",
+      "display_order": 3
+    },
+    {
+      "slug": "m2.integration.combining_integrals",
+      "name": "Combining integrals over equal or contiguous ranges",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.integration",
+      "is_examinable": true,
+      "spec_reference": "MM7.4",
+      "display_order": 4
+    },
+    {
+      "slug": "m2.integration.trapezium_rule",
+      "name": "Trapezium rule and over- or under-estimation",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.integration",
+      "is_examinable": true,
+      "spec_reference": "MM7.5",
+      "display_order": 5
+    },
+    {
+      "slug": "m2.integration.differential_equations",
+      "name": "Differential equations of the form dy/dx = f(x)",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.integration",
+      "is_examinable": true,
+      "spec_reference": "MM7.6",
+      "display_order": 6
+    },
+    {
+      "slug": "m2.graphs_of_functions",
+      "name": "Graphs of functions",
+      "module": "m2",
+      "level": 1,
+      "parent_slug": "m2",
+      "is_examinable": true,
+      "spec_reference": "MM8",
+      "display_order": 8
+    },
+    {
+      "slug": "m2.graphs_of_functions.sketching_graphs_of_common_functions",
+      "name": "Sketching graphs of common functions",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.graphs_of_functions",
+      "is_examinable": true,
+      "spec_reference": "MM8.1",
+      "display_order": 1
+    },
+    {
+      "slug": "m2.graphs_of_functions.graph_transformations",
+      "name": "Transformations of y = f(x) and composition",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.graphs_of_functions",
+      "is_examinable": true,
+      "spec_reference": "MM8.2",
+      "display_order": 2
+    },
+    {
+      "slug": "m2.graphs_of_functions.effect_on_linear_graph",
+      "name": "Effect of m and c on y = mx + c",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.graphs_of_functions",
+      "is_examinable": true,
+      "spec_reference": "MM8.3",
+      "display_order": 3
+    },
+    {
+      "slug": "m2.graphs_of_functions.effect_on_quadratic_graph",
+      "name": "Effect of a, b, c on y = a(x+b)^2 + c",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.graphs_of_functions",
+      "is_examinable": true,
+      "spec_reference": "MM8.4",
+      "display_order": 4
+    },
+    {
+      "slug": "m2.graphs_of_functions.using_differentiation_for_graph_shape",
+      "name": "Using differentiation to determine graph shape",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.graphs_of_functions",
+      "is_examinable": true,
+      "spec_reference": "MM8.5",
+      "display_order": 5
+    },
+    {
+      "slug": "m2.graphs_of_functions.graph_axis_intersections_and_roots",
+      "name": "Graph intersections with axes and the number of real roots",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.graphs_of_functions",
+      "is_examinable": true,
+      "spec_reference": "MM8.6",
+      "display_order": 6
+    },
+    {
+      "slug": "m2.graphs_of_functions.simultaneous_equations_and_intersections",
+      "name": "Geometric interpretation of simultaneous equations as graph intersections",
+      "module": "m2",
+      "level": 2,
+      "parent_slug": "m2.graphs_of_functions",
+      "is_examinable": true,
+      "spec_reference": "MM8.7",
+      "display_order": 7
+    },
+    {
+      "slug": "bio",
+      "name": "Biology",
+      "module": "bio",
+      "level": 0,
+      "parent_slug": null,
+      "is_examinable": true,
+      "spec_reference": null,
+      "display_order": 3
+    },
+    {
+      "slug": "bio.cells",
+      "name": "Cells",
+      "module": "bio",
+      "level": 1,
+      "parent_slug": "bio",
+      "is_examinable": true,
+      "spec_reference": "B1",
+      "display_order": 1
+    },
+    {
+      "slug": "bio.cells.eukaryotic_cell_components",
+      "name": "Sub-cellular components of eukaryotic cells",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.cells",
+      "is_examinable": true,
+      "spec_reference": "B1.1",
+      "display_order": 1
+    },
+    {
+      "slug": "bio.cells.prokaryotic_cell_components",
+      "name": "Sub-cellular components of prokaryotic cells",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.cells",
+      "is_examinable": true,
+      "spec_reference": "B1.2",
+      "display_order": 2
+    },
+    {
+      "slug": "bio.cells.levels_of_organisation",
+      "name": "Levels of organisation within organisms",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.cells",
+      "is_examinable": true,
+      "spec_reference": "B1.3",
+      "display_order": 3
+    },
+    {
+      "slug": "bio.movement_across_membranes",
+      "name": "Movement across membranes",
+      "module": "bio",
+      "level": 1,
+      "parent_slug": "bio",
+      "is_examinable": true,
+      "spec_reference": "B2",
+      "display_order": 2
+    },
+    {
+      "slug": "bio.movement_across_membranes.diffusion_osmosis_active_transport",
+      "name": "Diffusion, osmosis and active transport",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.movement_across_membranes",
+      "is_examinable": true,
+      "spec_reference": "B2.1",
+      "display_order": 1
+    },
+    {
+      "slug": "bio.cell_division_and_sex_determination",
+      "name": "Cell division and sex determination",
+      "module": "bio",
+      "level": 1,
+      "parent_slug": "bio",
+      "is_examinable": true,
+      "spec_reference": "B3",
+      "display_order": 3
+    },
+    {
+      "slug": "bio.cell_division_and_sex_determination.mitosis_and_cell_cycle",
+      "name": "Mitosis and the cell cycle",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.cell_division_and_sex_determination",
+      "is_examinable": true,
+      "spec_reference": "B3.1",
+      "display_order": 1
+    },
+    {
+      "slug": "bio.cell_division_and_sex_determination.meiosis_and_cell_cycle",
+      "name": "Meiosis and the cell cycle",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.cell_division_and_sex_determination",
+      "is_examinable": true,
+      "spec_reference": "B3.2",
+      "display_order": 2
+    },
+    {
+      "slug": "bio.cell_division_and_sex_determination.asexual_and_sexual_reproduction",
+      "name": "Asexual and sexual reproduction",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.cell_division_and_sex_determination",
+      "is_examinable": true,
+      "spec_reference": "B3.3",
+      "display_order": 3
+    },
+    {
+      "slug": "bio.cell_division_and_sex_determination.sex_determination",
+      "name": "Sex determination",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.cell_division_and_sex_determination",
+      "is_examinable": true,
+      "spec_reference": "B3.4",
+      "display_order": 4
+    },
+    {
+      "slug": "bio.inheritance",
+      "name": "Inheritance",
+      "module": "bio",
+      "level": 1,
+      "parent_slug": "bio",
+      "is_examinable": true,
+      "spec_reference": "B4",
+      "display_order": 4
+    },
+    {
+      "slug": "bio.inheritance.nucleus_as_site_of_genetic_material",
+      "name": "Nucleus as the site of genetic material",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.inheritance",
+      "is_examinable": true,
+      "spec_reference": "B4.1",
+      "display_order": 1
+    },
+    {
+      "slug": "bio.inheritance.genetic_terminology",
+      "name": "Genetic terminology",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.inheritance",
+      "is_examinable": true,
+      "spec_reference": "B4.2",
+      "display_order": 2
+    },
+    {
+      "slug": "bio.inheritance.monohybrid_crosses",
+      "name": "Monohybrid crosses and pedigrees",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.inheritance",
+      "is_examinable": true,
+      "spec_reference": "B4.3",
+      "display_order": 3
+    },
+    {
+      "slug": "bio.dna",
+      "name": "DNA",
+      "module": "bio",
+      "level": 1,
+      "parent_slug": "bio",
+      "is_examinable": true,
+      "spec_reference": "B5",
+      "display_order": 5
+    },
+    {
+      "slug": "bio.dna.genome_and_chromosomes",
+      "name": "Genome and chromosomes",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.dna",
+      "is_examinable": true,
+      "spec_reference": "B5.1",
+      "display_order": 1
+    },
+    {
+      "slug": "bio.dna.structure_of_dna",
+      "name": "Structure of DNA",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.dna",
+      "is_examinable": true,
+      "spec_reference": "B5.2",
+      "display_order": 2
+    },
+    {
+      "slug": "bio.dna.protein_synthesis",
+      "name": "Protein synthesis",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.dna",
+      "is_examinable": true,
+      "spec_reference": "B5.3",
+      "display_order": 3
+    },
+    {
+      "slug": "bio.dna.gene_mutations",
+      "name": "Gene mutations",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.dna",
+      "is_examinable": true,
+      "spec_reference": "B5.4",
+      "display_order": 4
+    },
+    {
+      "slug": "bio.gene_technologies",
+      "name": "Gene technologies",
+      "module": "bio",
+      "level": 1,
+      "parent_slug": "bio",
+      "is_examinable": true,
+      "spec_reference": "B6",
+      "display_order": 6
+    },
+    {
+      "slug": "bio.gene_technologies.genetic_engineering",
+      "name": "Genetic engineering",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.gene_technologies",
+      "is_examinable": true,
+      "spec_reference": "B6.1",
+      "display_order": 1
+    },
+    {
+      "slug": "bio.gene_technologies.stem_cells",
+      "name": "Stem cells",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.gene_technologies",
+      "is_examinable": true,
+      "spec_reference": "B6.2",
+      "display_order": 2
+    },
+    {
+      "slug": "bio.gene_technologies.selective_breeding",
+      "name": "Selective breeding",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.gene_technologies",
+      "is_examinable": true,
+      "spec_reference": "B6.3",
+      "display_order": 3
+    },
+    {
+      "slug": "bio.variation",
+      "name": "Variation",
+      "module": "bio",
+      "level": 1,
+      "parent_slug": "bio",
+      "is_examinable": true,
+      "spec_reference": "B7",
+      "display_order": 7
+    },
+    {
+      "slug": "bio.variation.natural_selection_and_evolution",
+      "name": "Natural selection and evolution",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.variation",
+      "is_examinable": true,
+      "spec_reference": "B7.1",
+      "display_order": 1
+    },
+    {
+      "slug": "bio.variation.sources_of_variation",
+      "name": "Sources of variation",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.variation",
+      "is_examinable": true,
+      "spec_reference": "B7.2",
+      "display_order": 2
+    },
+    {
+      "slug": "bio.enzymes",
+      "name": "Enzymes",
+      "module": "bio",
+      "level": 1,
+      "parent_slug": "bio",
+      "is_examinable": true,
+      "spec_reference": "B8",
+      "display_order": 8
+    },
+    {
+      "slug": "bio.enzymes.enzymes_as_biological_catalysts",
+      "name": "Enzymes as biological catalysts",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.enzymes",
+      "is_examinable": true,
+      "spec_reference": "B8.1",
+      "display_order": 1
+    },
+    {
+      "slug": "bio.enzymes.enzyme_action_mechanism",
+      "name": "Enzyme action, active site and specificity",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.enzymes",
+      "is_examinable": true,
+      "spec_reference": "B8.2",
+      "display_order": 2
+    },
+    {
+      "slug": "bio.enzymes.factors_affecting_enzyme_rate",
+      "name": "Effect of temperature and pH on enzyme rate",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.enzymes",
+      "is_examinable": true,
+      "spec_reference": "B8.3",
+      "display_order": 3
+    },
+    {
+      "slug": "bio.enzymes.digestive_enzymes",
+      "name": "Amylases, proteases and lipases in digestion",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.enzymes",
+      "is_examinable": true,
+      "spec_reference": "B8.4",
+      "display_order": 4
+    },
+    {
+      "slug": "bio.animal_physiology",
+      "name": "Animal physiology",
+      "module": "bio",
+      "level": 1,
+      "parent_slug": "bio",
+      "is_examinable": true,
+      "spec_reference": "B9",
+      "display_order": 9
+    },
+    {
+      "slug": "bio.animal_physiology.respiration",
+      "name": "Respiration: cellular, aerobic and anaerobic",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.animal_physiology",
+      "is_examinable": true,
+      "spec_reference": "B9.1",
+      "display_order": 1
+    },
+    {
+      "slug": "bio.animal_physiology.organ_systems",
+      "name": "Organ systems: nervous, respiratory, circulatory, digestive and excretory",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.animal_physiology",
+      "is_examinable": true,
+      "spec_reference": "B9.2",
+      "display_order": 2
+    },
+    {
+      "slug": "bio.animal_physiology.homeostasis",
+      "name": "Homeostasis",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.animal_physiology",
+      "is_examinable": true,
+      "spec_reference": "B9.3",
+      "display_order": 3
+    },
+    {
+      "slug": "bio.animal_physiology.hormones",
+      "name": "Hormones, including reproductive hormones",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.animal_physiology",
+      "is_examinable": true,
+      "spec_reference": "B9.4",
+      "display_order": 4
+    },
+    {
+      "slug": "bio.animal_physiology.disease_and_body_defence",
+      "name": "Disease and body defence",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.animal_physiology",
+      "is_examinable": true,
+      "spec_reference": "B9.5",
+      "display_order": 5
+    },
+    {
+      "slug": "bio.ecosystems",
+      "name": "Ecosystems",
+      "module": "bio",
+      "level": 1,
+      "parent_slug": "bio",
+      "is_examinable": true,
+      "spec_reference": "B10",
+      "display_order": 10
+    },
+    {
+      "slug": "bio.ecosystems.levels_of_organisation_in_ecosystem",
+      "name": "Levels of organisation in an ecosystem",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.ecosystems",
+      "is_examinable": true,
+      "spec_reference": "B10.1",
+      "display_order": 1
+    },
+    {
+      "slug": "bio.ecosystems.material_cycling",
+      "name": "Material cycling: carbon and water cycles",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.ecosystems",
+      "is_examinable": true,
+      "spec_reference": "B10.2",
+      "display_order": 2
+    },
+    {
+      "slug": "bio.ecosystems.biodiversity",
+      "name": "Biodiversity",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.ecosystems",
+      "is_examinable": true,
+      "spec_reference": "B10.3",
+      "display_order": 3
+    },
+    {
+      "slug": "bio.plant_physiology",
+      "name": "Plant physiology",
+      "module": "bio",
+      "level": 1,
+      "parent_slug": "bio",
+      "is_examinable": true,
+      "spec_reference": "B11",
+      "display_order": 11
+    },
+    {
+      "slug": "bio.plant_physiology.photosynthesis",
+      "name": "Importance of photosynthesis",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.plant_physiology",
+      "is_examinable": true,
+      "spec_reference": "B11.1",
+      "display_order": 1
+    },
+    {
+      "slug": "bio.plant_physiology.plant_transport_systems",
+      "name": "Transport systems in plants",
+      "module": "bio",
+      "level": 2,
+      "parent_slug": "bio.plant_physiology",
+      "is_examinable": true,
+      "spec_reference": "B11.2",
+      "display_order": 2
+    },
+    {
+      "slug": "chem",
+      "name": "Chemistry",
+      "module": "chem",
+      "level": 0,
+      "parent_slug": null,
+      "is_examinable": true,
+      "spec_reference": null,
+      "display_order": 4
+    },
+    {
+      "slug": "chem.atomic_structure",
+      "name": "Atomic structure",
+      "module": "chem",
+      "level": 1,
+      "parent_slug": "chem",
+      "is_examinable": true,
+      "spec_reference": "C1",
+      "display_order": 1
+    },
+    {
+      "slug": "chem.atomic_structure.atom_structure",
+      "name": "Structure of the atom",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.atomic_structure",
+      "is_examinable": true,
+      "spec_reference": "C1.1",
+      "display_order": 1
+    },
+    {
+      "slug": "chem.atomic_structure.subatomic_particle_properties",
+      "name": "Relative masses and charges of subatomic particles",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.atomic_structure",
+      "is_examinable": true,
+      "spec_reference": "C1.2",
+      "display_order": 2
+    },
+    {
+      "slug": "chem.atomic_structure.atomic_and_mass_numbers",
+      "name": "Atomic number, mass number and standard notation",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.atomic_structure",
+      "is_examinable": true,
+      "spec_reference": "C1.3",
+      "display_order": 3
+    },
+    {
+      "slug": "chem.atomic_structure.electron_configurations",
+      "name": "Electron configurations of the first 20 elements",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.atomic_structure",
+      "is_examinable": true,
+      "spec_reference": "C1.4",
+      "display_order": 4
+    },
+    {
+      "slug": "chem.atomic_structure.isotopes",
+      "name": "Isotopes and mass spectrometer data",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.atomic_structure",
+      "is_examinable": true,
+      "spec_reference": "C1.5",
+      "display_order": 5
+    },
+    {
+      "slug": "chem.atomic_structure.relative_atomic_mass",
+      "name": "Relative atomic mass",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.atomic_structure",
+      "is_examinable": true,
+      "spec_reference": "C1.6",
+      "display_order": 6
+    },
+    {
+      "slug": "chem.periodic_table",
+      "name": "The Periodic Table",
+      "module": "chem",
+      "level": 1,
+      "parent_slug": "chem",
+      "is_examinable": true,
+      "spec_reference": "C2",
+      "display_order": 2
+    },
+    {
+      "slug": "chem.periodic_table.periods_and_groups",
+      "name": "Periods and Groups",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.periodic_table",
+      "is_examinable": true,
+      "spec_reference": "C2.1",
+      "display_order": 1
+    },
+    {
+      "slug": "chem.periodic_table.order_by_atomic_number",
+      "name": "Order of elements by increasing atomic number",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.periodic_table",
+      "is_examinable": true,
+      "spec_reference": "C2.2",
+      "display_order": 2
+    },
+    {
+      "slug": "chem.periodic_table.position_of_metals_and_nonmetals",
+      "name": "Position of metals and non-metals in the Periodic Table",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.periodic_table",
+      "is_examinable": true,
+      "spec_reference": "C2.3",
+      "display_order": 3
+    },
+    {
+      "slug": "chem.periodic_table.position_and_electron_configuration",
+      "name": "Position and electron configuration",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.periodic_table",
+      "is_examinable": true,
+      "spec_reference": "C2.4",
+      "display_order": 4
+    },
+    {
+      "slug": "chem.periodic_table.group_properties_and_reactivity_trends",
+      "name": "Group similarity and reactivity trends",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.periodic_table",
+      "is_examinable": true,
+      "spec_reference": "C2.5",
+      "display_order": 5
+    },
+    {
+      "slug": "chem.reactions_formulae_equations",
+      "name": "Chemical reactions, formulae and equations",
+      "module": "chem",
+      "level": 1,
+      "parent_slug": "chem",
+      "is_examinable": true,
+      "spec_reference": "C3",
+      "display_order": 3
+    },
+    {
+      "slug": "chem.reactions_formulae_equations.rearrangement_in_reactions",
+      "name": "Atoms rearrange but nuclei do not change",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.reactions_formulae_equations",
+      "is_examinable": true,
+      "spec_reference": "C3.1",
+      "display_order": 1
+    },
+    {
+      "slug": "chem.reactions_formulae_equations.chemical_formulae",
+      "name": "Chemical formulae of simple compounds",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.reactions_formulae_equations",
+      "is_examinable": true,
+      "spec_reference": "C3.2",
+      "display_order": 2
+    },
+    {
+      "slug": "chem.reactions_formulae_equations.state_symbols",
+      "name": "State symbols",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.reactions_formulae_equations",
+      "is_examinable": true,
+      "spec_reference": "C3.3",
+      "display_order": 3
+    },
+    {
+      "slug": "chem.reactions_formulae_equations.balancing_equations",
+      "name": "Constructing and balancing chemical equations",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.reactions_formulae_equations",
+      "is_examinable": true,
+      "spec_reference": "C3.4",
+      "display_order": 4
+    },
+    {
+      "slug": "chem.reactions_formulae_equations.reversible_reactions_and_equilibrium",
+      "name": "Reversible reactions and equilibrium",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.reactions_formulae_equations",
+      "is_examinable": true,
+      "spec_reference": "C3.5",
+      "display_order": 5
+    },
+    {
+      "slug": "chem.quantitative_chemistry",
+      "name": "Quantitative chemistry",
+      "module": "chem",
+      "level": 1,
+      "parent_slug": "chem",
+      "is_examinable": true,
+      "spec_reference": "C4",
+      "display_order": 4
+    },
+    {
+      "slug": "chem.quantitative_chemistry.relative_molar_mass",
+      "name": "Relative molar mass",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.quantitative_chemistry",
+      "is_examinable": true,
+      "spec_reference": "C4.1",
+      "display_order": 1
+    },
+    {
+      "slug": "chem.quantitative_chemistry.avogadros_number",
+      "name": "Avogadro's number",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.quantitative_chemistry",
+      "is_examinable": true,
+      "spec_reference": "C4.2",
+      "display_order": 2
+    },
+    {
+      "slug": "chem.quantitative_chemistry.mole_concept",
+      "name": "The mole concept and gram conversions",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.quantitative_chemistry",
+      "is_examinable": true,
+      "spec_reference": "C4.3",
+      "display_order": 3
+    },
+    {
+      "slug": "chem.quantitative_chemistry.percentage_composition",
+      "name": "Percentage composition by mass",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.quantitative_chemistry",
+      "is_examinable": true,
+      "spec_reference": "C4.4",
+      "display_order": 4
+    },
+    {
+      "slug": "chem.quantitative_chemistry.empirical_and_molecular_formulae",
+      "name": "Empirical and molecular formulae",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.quantitative_chemistry",
+      "is_examinable": true,
+      "spec_reference": "C4.5",
+      "display_order": 5
+    },
+    {
+      "slug": "chem.quantitative_chemistry.mass_calculations",
+      "name": "Mass calculations from balanced equations and limiting reactants",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.quantitative_chemistry",
+      "is_examinable": true,
+      "spec_reference": "C4.6",
+      "display_order": 6
+    },
+    {
+      "slug": "chem.quantitative_chemistry.equations_from_reacting_data",
+      "name": "Constructing equations from reacting masses or gas volumes",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.quantitative_chemistry",
+      "is_examinable": true,
+      "spec_reference": "C4.7",
+      "display_order": 7
+    },
+    {
+      "slug": "chem.quantitative_chemistry.molar_gas_volume",
+      "name": "Molar gas volume for an ideal gas",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.quantitative_chemistry",
+      "is_examinable": true,
+      "spec_reference": "C4.8",
+      "display_order": 8
+    },
+    {
+      "slug": "chem.quantitative_chemistry.solutions_and_concentration",
+      "name": "Solutions, concentration and solubility",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.quantitative_chemistry",
+      "is_examinable": true,
+      "spec_reference": "C4.9",
+      "display_order": 9
+    },
+    {
+      "slug": "chem.quantitative_chemistry.titration_calculations",
+      "name": "Titration calculations",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.quantitative_chemistry",
+      "is_examinable": true,
+      "spec_reference": "C4.10",
+      "display_order": 10
+    },
+    {
+      "slug": "chem.quantitative_chemistry.percentage_yield",
+      "name": "Percentage yield",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.quantitative_chemistry",
+      "is_examinable": true,
+      "spec_reference": "C4.11",
+      "display_order": 11
+    },
+    {
+      "slug": "chem.redox",
+      "name": "Oxidation, reduction and redox",
+      "module": "chem",
+      "level": 1,
+      "parent_slug": "chem",
+      "is_examinable": true,
+      "spec_reference": "C5",
+      "display_order": 5
+    },
+    {
+      "slug": "chem.redox.oxygen_definition_of_redox",
+      "name": "Oxidation and reduction in terms of oxygen",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.redox",
+      "is_examinable": true,
+      "spec_reference": "C5.1",
+      "display_order": 1
+    },
+    {
+      "slug": "chem.redox.electron_transfer_definition_of_redox",
+      "name": "Oxidation and reduction as electron transfer",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.redox",
+      "is_examinable": true,
+      "spec_reference": "C5.2",
+      "display_order": 2
+    },
+    {
+      "slug": "chem.redox.oxidation_states",
+      "name": "Oxidation states of atoms in inorganic compounds",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.redox",
+      "is_examinable": true,
+      "spec_reference": "C5.3",
+      "display_order": 3
+    },
+    {
+      "slug": "chem.redox.identifying_redox_in_equations",
+      "name": "Identifying oxidation, reduction or redox in equations",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.redox",
+      "is_examinable": true,
+      "spec_reference": "C5.4",
+      "display_order": 4
+    },
+    {
+      "slug": "chem.redox.disproportionation",
+      "name": "Disproportionation",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.redox",
+      "is_examinable": true,
+      "spec_reference": "C5.5",
+      "display_order": 5
+    },
+    {
+      "slug": "chem.redox.oxidising_and_reducing_agents",
+      "name": "Oxidising and reducing agents",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.redox",
+      "is_examinable": true,
+      "spec_reference": "C5.6",
+      "display_order": 6
+    },
+    {
+      "slug": "chem.bonding_structure_properties",
+      "name": "Chemical bonding, structure and properties",
+      "module": "chem",
+      "level": 1,
+      "parent_slug": "chem",
+      "is_examinable": true,
+      "spec_reference": "C6",
+      "display_order": 6
+    },
+    {
+      "slug": "chem.bonding_structure_properties.elements_compounds_mixtures",
+      "name": "Elements, compounds and mixtures",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.bonding_structure_properties",
+      "is_examinable": true,
+      "spec_reference": "C6.1",
+      "display_order": 1
+    },
+    {
+      "slug": "chem.bonding_structure_properties.bonding_and_stable_configurations",
+      "name": "Bonding and noble gas electron configurations",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.bonding_structure_properties",
+      "is_examinable": true,
+      "spec_reference": "C6.2",
+      "display_order": 2
+    },
+    {
+      "slug": "chem.bonding_structure_properties.ionic_bonding",
+      "name": "Ionic bonding and properties of ionic compounds",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.bonding_structure_properties",
+      "is_examinable": true,
+      "spec_reference": "C6.3",
+      "display_order": 3
+    },
+    {
+      "slug": "chem.bonding_structure_properties.covalent_bonding",
+      "name": "Covalent bonding in molecules and giant structures",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.bonding_structure_properties",
+      "is_examinable": true,
+      "spec_reference": "C6.4",
+      "display_order": 4
+    },
+    {
+      "slug": "chem.bonding_structure_properties.metallic_bonding",
+      "name": "Metallic bonding and properties of metals",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.bonding_structure_properties",
+      "is_examinable": true,
+      "spec_reference": "C6.5",
+      "display_order": 5
+    },
+    {
+      "slug": "chem.bonding_structure_properties.intermolecular_forces",
+      "name": "Intermolecular forces",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.bonding_structure_properties",
+      "is_examinable": true,
+      "spec_reference": "C6.6",
+      "display_order": 6
+    },
+    {
+      "slug": "chem.bonding_structure_properties.structure_bonding_and_properties",
+      "name": "Relating structure and bonding to physical properties",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.bonding_structure_properties",
+      "is_examinable": true,
+      "spec_reference": "C6.7",
+      "display_order": 7
+    },
+    {
+      "slug": "chem.group_chemistry",
+      "name": "Group chemistry",
+      "module": "chem",
+      "level": 1,
+      "parent_slug": "chem",
+      "is_examinable": true,
+      "spec_reference": "C7",
+      "display_order": 7
+    },
+    {
+      "slug": "chem.group_chemistry.properties_of_groups_1_17_18",
+      "name": "Properties of alkali metals, halogens and noble gases",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.group_chemistry",
+      "is_examinable": true,
+      "spec_reference": "C7.1",
+      "display_order": 1
+    },
+    {
+      "slug": "chem.group_chemistry.alkali_metal_trends",
+      "name": "Trends in the alkali metals",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.group_chemistry",
+      "is_examinable": true,
+      "spec_reference": "C7.2",
+      "display_order": 2
+    },
+    {
+      "slug": "chem.group_chemistry.halogens_and_displacement",
+      "name": "Halogens, trends and displacement reactions",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.group_chemistry",
+      "is_examinable": true,
+      "spec_reference": "C7.3",
+      "display_order": 3
+    },
+    {
+      "slug": "chem.separation_techniques",
+      "name": "Separation techniques",
+      "module": "chem",
+      "level": 1,
+      "parent_slug": "chem",
+      "is_examinable": true,
+      "spec_reference": "C8",
+      "display_order": 8
+    },
+    {
+      "slug": "chem.separation_techniques.chemical_displacement_for_extraction",
+      "name": "Chemical processes for displacing elements from compounds",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.separation_techniques",
+      "is_examinable": true,
+      "spec_reference": "C8.1",
+      "display_order": 1
+    },
+    {
+      "slug": "chem.separation_techniques.physical_separation_processes",
+      "name": "Physical processes for separating mixtures",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.separation_techniques",
+      "is_examinable": true,
+      "spec_reference": "C8.2",
+      "display_order": 2
+    },
+    {
+      "slug": "chem.separation_techniques.choosing_separation_techniques",
+      "name": "Choosing an appropriate separation technique",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.separation_techniques",
+      "is_examinable": true,
+      "spec_reference": "C8.3",
+      "display_order": 3
+    },
+    {
+      "slug": "chem.separation_techniques.purity_via_chromatography",
+      "name": "Establishing purity using chromatography",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.separation_techniques",
+      "is_examinable": true,
+      "spec_reference": "C8.4",
+      "display_order": 4
+    },
+    {
+      "slug": "chem.acids_bases_salts",
+      "name": "Acids, bases and salts",
+      "module": "chem",
+      "level": 1,
+      "parent_slug": "chem",
+      "is_examinable": true,
+      "spec_reference": "C9",
+      "display_order": 9
+    },
+    {
+      "slug": "chem.acids_bases_salts.acids",
+      "name": "Acids, their reactions and pH",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.acids_bases_salts",
+      "is_examinable": true,
+      "spec_reference": "C9.1",
+      "display_order": 1
+    },
+    {
+      "slug": "chem.acids_bases_salts.bases",
+      "name": "Bases",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.acids_bases_salts",
+      "is_examinable": true,
+      "spec_reference": "C9.2",
+      "display_order": 2
+    },
+    {
+      "slug": "chem.acids_bases_salts.neutralisation",
+      "name": "Neutralisation",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.acids_bases_salts",
+      "is_examinable": true,
+      "spec_reference": "C9.3",
+      "display_order": 3
+    },
+    {
+      "slug": "chem.rates_of_reaction",
+      "name": "Rates of reaction",
+      "module": "chem",
+      "level": 1,
+      "parent_slug": "chem",
+      "is_examinable": true,
+      "spec_reference": "C10",
+      "display_order": 10
+    },
+    {
+      "slug": "chem.rates_of_reaction.qualitative_effects_on_rate",
+      "name": "Qualitative effects on rate of reaction",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.rates_of_reaction",
+      "is_examinable": true,
+      "spec_reference": "C10.1",
+      "display_order": 1
+    },
+    {
+      "slug": "chem.rates_of_reaction.measuring_rate_of_reaction",
+      "name": "Measuring rate of reaction",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.rates_of_reaction",
+      "is_examinable": true,
+      "spec_reference": "C10.2",
+      "display_order": 2
+    },
+    {
+      "slug": "chem.rates_of_reaction.interpreting_rate_graphs",
+      "name": "Interpreting rate-of-reaction graphs",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.rates_of_reaction",
+      "is_examinable": true,
+      "spec_reference": "C10.3",
+      "display_order": 3
+    },
+    {
+      "slug": "chem.rates_of_reaction.collision_theory",
+      "name": "Collision theory",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.rates_of_reaction",
+      "is_examinable": true,
+      "spec_reference": "C10.4",
+      "display_order": 4
+    },
+    {
+      "slug": "chem.rates_of_reaction.activation_energy",
+      "name": "Activation energy",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.rates_of_reaction",
+      "is_examinable": true,
+      "spec_reference": "C10.5",
+      "display_order": 5
+    },
+    {
+      "slug": "chem.rates_of_reaction.catalysts",
+      "name": "Catalysts",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.rates_of_reaction",
+      "is_examinable": true,
+      "spec_reference": "C10.6",
+      "display_order": 6
+    },
+    {
+      "slug": "chem.energetics",
+      "name": "Energetics",
+      "module": "chem",
+      "level": 1,
+      "parent_slug": "chem",
+      "is_examinable": true,
+      "spec_reference": "C11",
+      "display_order": 11
+    },
+    {
+      "slug": "chem.energetics.exothermic_and_endothermic_reactions",
+      "name": "Exothermic and endothermic reactions",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.energetics",
+      "is_examinable": true,
+      "spec_reference": "C11.1",
+      "display_order": 1
+    },
+    {
+      "slug": "chem.energetics.enthalpy_of_reversible_reactions",
+      "name": "Enthalpy in reversible reactions",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.energetics",
+      "is_examinable": true,
+      "spec_reference": "C11.2",
+      "display_order": 2
+    },
+    {
+      "slug": "chem.energetics.energy_level_diagrams",
+      "name": "Energy level diagrams",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.energetics",
+      "is_examinable": true,
+      "spec_reference": "C11.3",
+      "display_order": 3
+    },
+    {
+      "slug": "chem.energetics.calorimetry",
+      "name": "Calorimetry calculations",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.energetics",
+      "is_examinable": true,
+      "spec_reference": "C11.4",
+      "display_order": 4
+    },
+    {
+      "slug": "chem.energetics.bond_energy_calculations",
+      "name": "Bond energy calculations",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.energetics",
+      "is_examinable": true,
+      "spec_reference": "C11.5",
+      "display_order": 5
+    },
+    {
+      "slug": "chem.electrolysis",
+      "name": "Electrolysis",
+      "module": "chem",
+      "level": 1,
+      "parent_slug": "chem",
+      "is_examinable": true,
+      "spec_reference": "C12",
+      "display_order": 12
+    },
+    {
+      "slug": "chem.electrolysis.electrolysis_terminology",
+      "name": "Electrolysis terminology",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.electrolysis",
+      "is_examinable": true,
+      "spec_reference": "C12.1",
+      "display_order": 1
+    },
+    {
+      "slug": "chem.electrolysis.dc_in_electrolysis",
+      "name": "Direct current in electrolysis",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.electrolysis",
+      "is_examinable": true,
+      "spec_reference": "C12.2",
+      "display_order": 2
+    },
+    {
+      "slug": "chem.electrolysis.electrode_processes",
+      "name": "Reduction at the cathode and oxidation at the anode",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.electrolysis",
+      "is_examinable": true,
+      "spec_reference": "C12.3",
+      "display_order": 3
+    },
+    {
+      "slug": "chem.electrolysis.predicting_products_of_electrolysis",
+      "name": "Predicting products of electrolysis",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.electrolysis",
+      "is_examinable": true,
+      "spec_reference": "C12.4",
+      "display_order": 4
+    },
+    {
+      "slug": "chem.electrolysis.electrode_half_equations",
+      "name": "Half-equations at electrodes",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.electrolysis",
+      "is_examinable": true,
+      "spec_reference": "C12.5",
+      "display_order": 5
+    },
+    {
+      "slug": "chem.electrolysis.electroplating",
+      "name": "Electroplating",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.electrolysis",
+      "is_examinable": true,
+      "spec_reference": "C12.6",
+      "display_order": 6
+    },
+    {
+      "slug": "chem.organic_chemistry",
+      "name": "Carbon/Organic chemistry",
+      "module": "chem",
+      "level": 1,
+      "parent_slug": "chem",
+      "is_examinable": true,
+      "spec_reference": "C13",
+      "display_order": 13
+    },
+    {
+      "slug": "chem.organic_chemistry.organic_general_concepts",
+      "name": "General concepts: crude oil, cracking, isomerism, naming and combustion",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.organic_chemistry",
+      "is_examinable": true,
+      "spec_reference": "C13.1",
+      "display_order": 1
+    },
+    {
+      "slug": "chem.organic_chemistry.alkanes",
+      "name": "Alkanes",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.organic_chemistry",
+      "is_examinable": true,
+      "spec_reference": "C13.2",
+      "display_order": 2
+    },
+    {
+      "slug": "chem.organic_chemistry.alkenes",
+      "name": "Alkenes and addition reactions",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.organic_chemistry",
+      "is_examinable": true,
+      "spec_reference": "C13.3",
+      "display_order": 3
+    },
+    {
+      "slug": "chem.organic_chemistry.polymers",
+      "name": "Addition and condensation polymers",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.organic_chemistry",
+      "is_examinable": true,
+      "spec_reference": "C13.4",
+      "display_order": 4
+    },
+    {
+      "slug": "chem.organic_chemistry.alcohols",
+      "name": "Alcohols",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.organic_chemistry",
+      "is_examinable": true,
+      "spec_reference": "C13.5",
+      "display_order": 5
+    },
+    {
+      "slug": "chem.organic_chemistry.carboxylic_acids",
+      "name": "Carboxylic acids and esters",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.organic_chemistry",
+      "is_examinable": true,
+      "spec_reference": "C13.6",
+      "display_order": 6
+    },
+    {
+      "slug": "chem.metals",
+      "name": "Metals",
+      "module": "chem",
+      "level": 1,
+      "parent_slug": "chem",
+      "is_examinable": true,
+      "spec_reference": "C14",
+      "display_order": 14
+    },
+    {
+      "slug": "chem.metals.metal_reactivity",
+      "name": "Metal reactivity and ion formation",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.metals",
+      "is_examinable": true,
+      "spec_reference": "C14.1",
+      "display_order": 1
+    },
+    {
+      "slug": "chem.metals.displacement_and_reactivity_order",
+      "name": "Displacement reactions and reactivity order",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.metals",
+      "is_examinable": true,
+      "spec_reference": "C14.2",
+      "display_order": 2
+    },
+    {
+      "slug": "chem.metals.uses_of_metals_and_alloys",
+      "name": "Uses of metals and alloys",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.metals",
+      "is_examinable": true,
+      "spec_reference": "C14.3",
+      "display_order": 3
+    },
+    {
+      "slug": "chem.metals.metal_extraction",
+      "name": "Metal extraction from ores",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.metals",
+      "is_examinable": true,
+      "spec_reference": "C14.4",
+      "display_order": 4
+    },
+    {
+      "slug": "chem.metals.transition_metal_properties",
+      "name": "Properties of transition metals",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.metals",
+      "is_examinable": true,
+      "spec_reference": "C14.5",
+      "display_order": 5
+    },
+    {
+      "slug": "chem.kinetic_theory",
+      "name": "Kinetic/Particle theory",
+      "module": "chem",
+      "level": 1,
+      "parent_slug": "chem",
+      "is_examinable": true,
+      "spec_reference": "C15",
+      "display_order": 15
+    },
+    {
+      "slug": "chem.kinetic_theory.particle_packing_and_movement",
+      "name": "Particle packing and movement in solids, liquids and gases",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.kinetic_theory",
+      "is_examinable": true,
+      "spec_reference": "C15.1",
+      "display_order": 1
+    },
+    {
+      "slug": "chem.kinetic_theory.changes_of_state_and_energy",
+      "name": "Changes of state and energy requirements",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.kinetic_theory",
+      "is_examinable": true,
+      "spec_reference": "C15.2",
+      "display_order": 2
+    },
+    {
+      "slug": "chem.chemical_tests",
+      "name": "Chemical tests",
+      "module": "chem",
+      "level": 1,
+      "parent_slug": "chem",
+      "is_examinable": true,
+      "spec_reference": "C16",
+      "display_order": 16
+    },
+    {
+      "slug": "chem.chemical_tests.tests_for_gases",
+      "name": "Tests for hydrogen, oxygen, carbon dioxide and chlorine",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.chemical_tests",
+      "is_examinable": true,
+      "spec_reference": "C16.1",
+      "display_order": 1
+    },
+    {
+      "slug": "chem.chemical_tests.tests_for_anions",
+      "name": "Tests for carbonates, halides and sulfates",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.chemical_tests",
+      "is_examinable": true,
+      "spec_reference": "C16.2",
+      "display_order": 2
+    },
+    {
+      "slug": "chem.chemical_tests.tests_for_metal_cations",
+      "name": "Tests for metal cations using sodium hydroxide",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.chemical_tests",
+      "is_examinable": true,
+      "spec_reference": "C16.3",
+      "display_order": 3
+    },
+    {
+      "slug": "chem.chemical_tests.flame_tests",
+      "name": "Flame tests for metal cations",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.chemical_tests",
+      "is_examinable": true,
+      "spec_reference": "C16.4",
+      "display_order": 4
+    },
+    {
+      "slug": "chem.chemical_tests.test_for_water",
+      "name": "Test for water using anhydrous copper(II) sulfate",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.chemical_tests",
+      "is_examinable": true,
+      "spec_reference": "C16.5",
+      "display_order": 5
+    },
+    {
+      "slug": "chem.air_and_water",
+      "name": "Air and water",
+      "module": "chem",
+      "level": 1,
+      "parent_slug": "chem",
+      "is_examinable": true,
+      "spec_reference": "C17",
+      "display_order": 17
+    },
+    {
+      "slug": "chem.air_and_water.composition_of_air",
+      "name": "Composition of dry air and fractional distillation",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.air_and_water",
+      "is_examinable": true,
+      "spec_reference": "C17.1",
+      "display_order": 1
+    },
+    {
+      "slug": "chem.air_and_water.greenhouse_gases",
+      "name": "Greenhouse gases",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.air_and_water",
+      "is_examinable": true,
+      "spec_reference": "C17.2",
+      "display_order": 2
+    },
+    {
+      "slug": "chem.air_and_water.gaseous_pollutants",
+      "name": "Gaseous pollutants",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.air_and_water",
+      "is_examinable": true,
+      "spec_reference": "C17.3",
+      "display_order": 3
+    },
+    {
+      "slug": "chem.air_and_water.water_treatment",
+      "name": "Treatment of drinking water",
+      "module": "chem",
+      "level": 2,
+      "parent_slug": "chem.air_and_water",
+      "is_examinable": true,
+      "spec_reference": "C17.4",
+      "display_order": 4
+    },
+    {
+      "slug": "phys",
+      "name": "Physics",
+      "module": "phys",
+      "level": 0,
+      "parent_slug": null,
+      "is_examinable": true,
+      "spec_reference": null,
+      "display_order": 5
+    },
+    {
+      "slug": "phys.electricity",
+      "name": "Electricity",
+      "module": "phys",
+      "level": 1,
+      "parent_slug": "phys",
+      "is_examinable": true,
+      "spec_reference": "P1",
+      "display_order": 1
+    },
+    {
+      "slug": "phys.electricity.electrostatics",
+      "name": "Electrostatics",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.electricity",
+      "is_examinable": true,
+      "spec_reference": "P1.1",
+      "display_order": 1
+    },
+    {
+      "slug": "phys.electricity.electric_circuits",
+      "name": "Electric circuits",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.electricity",
+      "is_examinable": true,
+      "spec_reference": "P1.2",
+      "display_order": 2
+    },
+    {
+      "slug": "phys.magnetism",
+      "name": "Magnetism",
+      "module": "phys",
+      "level": 1,
+      "parent_slug": "phys",
+      "is_examinable": true,
+      "spec_reference": "P2",
+      "display_order": 2
+    },
+    {
+      "slug": "phys.magnetism.properties_of_magnets",
+      "name": "Properties of magnets",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.magnetism",
+      "is_examinable": true,
+      "spec_reference": "P2.1",
+      "display_order": 1
+    },
+    {
+      "slug": "phys.magnetism.magnetic_field_from_current",
+      "name": "Magnetic field due to an electric current",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.magnetism",
+      "is_examinable": true,
+      "spec_reference": "P2.2",
+      "display_order": 2
+    },
+    {
+      "slug": "phys.magnetism.motor_effect",
+      "name": "The motor effect",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.magnetism",
+      "is_examinable": true,
+      "spec_reference": "P2.3",
+      "display_order": 3
+    },
+    {
+      "slug": "phys.magnetism.electromagnetic_induction",
+      "name": "Electromagnetic induction",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.magnetism",
+      "is_examinable": true,
+      "spec_reference": "P2.4",
+      "display_order": 4
+    },
+    {
+      "slug": "phys.magnetism.transformers",
+      "name": "Transformers and power transmission",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.magnetism",
+      "is_examinable": true,
+      "spec_reference": "P2.5",
+      "display_order": 5
+    },
+    {
+      "slug": "phys.mechanics",
+      "name": "Mechanics",
+      "module": "phys",
+      "level": 1,
+      "parent_slug": "phys",
+      "is_examinable": true,
+      "spec_reference": "P3",
+      "display_order": 3
+    },
+    {
+      "slug": "phys.mechanics.kinematics",
+      "name": "Kinematics and equations of motion",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.mechanics",
+      "is_examinable": true,
+      "spec_reference": "P3.1",
+      "display_order": 1
+    },
+    {
+      "slug": "phys.mechanics.forces",
+      "name": "Forces and force diagrams",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.mechanics",
+      "is_examinable": true,
+      "spec_reference": "P3.2",
+      "display_order": 2
+    },
+    {
+      "slug": "phys.mechanics.force_and_extension",
+      "name": "Force and extension and Hooke's law",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.mechanics",
+      "is_examinable": true,
+      "spec_reference": "P3.3",
+      "display_order": 3
+    },
+    {
+      "slug": "phys.mechanics.newtons_laws",
+      "name": "Newton's laws of motion",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.mechanics",
+      "is_examinable": true,
+      "spec_reference": "P3.4",
+      "display_order": 4
+    },
+    {
+      "slug": "phys.mechanics.mass_and_weight",
+      "name": "Mass, weight, free fall and terminal velocity",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.mechanics",
+      "is_examinable": true,
+      "spec_reference": "P3.5",
+      "display_order": 5
+    },
+    {
+      "slug": "phys.mechanics.momentum",
+      "name": "Momentum and conservation of momentum",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.mechanics",
+      "is_examinable": true,
+      "spec_reference": "P3.6",
+      "display_order": 6
+    },
+    {
+      "slug": "phys.mechanics.energy",
+      "name": "Work, energy, power and efficiency",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.mechanics",
+      "is_examinable": true,
+      "spec_reference": "P3.7",
+      "display_order": 7
+    },
+    {
+      "slug": "phys.thermal_physics",
+      "name": "Thermal physics",
+      "module": "phys",
+      "level": 1,
+      "parent_slug": "phys",
+      "is_examinable": true,
+      "spec_reference": "P4",
+      "display_order": 4
+    },
+    {
+      "slug": "phys.thermal_physics.conduction",
+      "name": "Conduction",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.thermal_physics",
+      "is_examinable": true,
+      "spec_reference": "P4.1",
+      "display_order": 1
+    },
+    {
+      "slug": "phys.thermal_physics.convection",
+      "name": "Convection",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.thermal_physics",
+      "is_examinable": true,
+      "spec_reference": "P4.2",
+      "display_order": 2
+    },
+    {
+      "slug": "phys.thermal_physics.thermal_radiation",
+      "name": "Thermal radiation",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.thermal_physics",
+      "is_examinable": true,
+      "spec_reference": "P4.3",
+      "display_order": 3
+    },
+    {
+      "slug": "phys.thermal_physics.heat_capacity",
+      "name": "Specific heat capacity",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.thermal_physics",
+      "is_examinable": true,
+      "spec_reference": "P4.4",
+      "display_order": 4
+    },
+    {
+      "slug": "phys.matter",
+      "name": "Matter",
+      "module": "phys",
+      "level": 1,
+      "parent_slug": "phys",
+      "is_examinable": true,
+      "spec_reference": "P5",
+      "display_order": 5
+    },
+    {
+      "slug": "phys.matter.states_of_matter",
+      "name": "States of matter and particle models",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.matter",
+      "is_examinable": true,
+      "spec_reference": "P5.1",
+      "display_order": 1
+    },
+    {
+      "slug": "phys.matter.ideal_gases",
+      "name": "Ideal gases and Boyle's law",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.matter",
+      "is_examinable": true,
+      "spec_reference": "P5.2",
+      "display_order": 2
+    },
+    {
+      "slug": "phys.matter.state_changes_and_latent_heat",
+      "name": "State changes and specific latent heat",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.matter",
+      "is_examinable": true,
+      "spec_reference": "P5.3",
+      "display_order": 3
+    },
+    {
+      "slug": "phys.matter.density",
+      "name": "Density",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.matter",
+      "is_examinable": true,
+      "spec_reference": "P5.4",
+      "display_order": 4
+    },
+    {
+      "slug": "phys.matter.pressure",
+      "name": "Pressure and hydrostatic pressure",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.matter",
+      "is_examinable": true,
+      "spec_reference": "P5.5",
+      "display_order": 5
+    },
+    {
+      "slug": "phys.waves",
+      "name": "Waves",
+      "module": "phys",
+      "level": 1,
+      "parent_slug": "phys",
+      "is_examinable": true,
+      "spec_reference": "P6",
+      "display_order": 6
+    },
+    {
+      "slug": "phys.waves.wave_properties",
+      "name": "Wave properties",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.waves",
+      "is_examinable": true,
+      "spec_reference": "P6.1",
+      "display_order": 1
+    },
+    {
+      "slug": "phys.waves.wave_behaviour",
+      "name": "Wave behaviour: reflection, refraction and the Doppler effect",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.waves",
+      "is_examinable": true,
+      "spec_reference": "P6.2",
+      "display_order": 2
+    },
+    {
+      "slug": "phys.waves.optics",
+      "name": "Optics: reflection and refraction at boundaries",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.waves",
+      "is_examinable": true,
+      "spec_reference": "P6.3",
+      "display_order": 3
+    },
+    {
+      "slug": "phys.waves.sound_waves",
+      "name": "Sound waves and ultrasound",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.waves",
+      "is_examinable": true,
+      "spec_reference": "P6.4",
+      "display_order": 4
+    },
+    {
+      "slug": "phys.waves.electromagnetic_spectrum",
+      "name": "Electromagnetic spectrum",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.waves",
+      "is_examinable": true,
+      "spec_reference": "P6.5",
+      "display_order": 5
+    },
+    {
+      "slug": "phys.radioactivity",
+      "name": "Radioactivity",
+      "module": "phys",
+      "level": 1,
+      "parent_slug": "phys",
+      "is_examinable": true,
+      "spec_reference": "P7",
+      "display_order": 7
+    },
+    {
+      "slug": "phys.radioactivity.nuclear_model_of_atom",
+      "name": "Nuclear model of the atom and nuclide notation",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.radioactivity",
+      "is_examinable": true,
+      "spec_reference": "P7.1",
+      "display_order": 1
+    },
+    {
+      "slug": "phys.radioactivity.radioactive_decay",
+      "name": "Radioactive decay and nuclear equations",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.radioactivity",
+      "is_examinable": true,
+      "spec_reference": "P7.2",
+      "display_order": 2
+    },
+    {
+      "slug": "phys.radioactivity.ionising_radiation",
+      "name": "Ionising radiation: penetration, deflection and hazards",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.radioactivity",
+      "is_examinable": true,
+      "spec_reference": "P7.3",
+      "display_order": 3
+    },
+    {
+      "slug": "phys.radioactivity.half_life",
+      "name": "Half-life",
+      "module": "phys",
+      "level": 2,
+      "parent_slug": "phys.radioactivity",
+      "is_examinable": true,
+      "spec_reference": "P7.4",
+      "display_order": 4
+    }
+  ]
+}
