@@ -15,5 +15,11 @@ export default defineConfig({
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    env: {
+      // Shorter grace window so the timer test doesn't wait the spec's 30s
+      // grace period. NODE_ENV !== 'production' so the override is honored;
+      // production never reaches this path.
+      PACING_HARD_STOP_GRACE_SECONDS: "2",
+    },
   },
 });

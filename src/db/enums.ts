@@ -175,6 +175,7 @@ export const ACTION_CONTEXTS = [
   "review",
   "drill",
 ] as const;
+export type ActionContext = (typeof ACTION_CONTEXTS)[number];
 export const actionContextEnum = pgEnum("action_context", ACTION_CONTEXTS);
 
 export const OUTCOMES = [
@@ -184,6 +185,7 @@ export const OUTCOMES = [
   "flagged_unanswered",
   "time_expired",
 ] as const;
+export type Outcome = (typeof OUTCOMES)[number];
 export const outcomeEnum = pgEnum("outcome", OUTCOMES);
 
 export const OUTCOME_CLASSIFICATIONS = [
@@ -195,16 +197,19 @@ export const OUTCOME_CLASSIFICATIONS = [
   "unanswered",
   "na",
 ] as const;
+export type OutcomeClassification = (typeof OUTCOME_CLASSIFICATIONS)[number];
 export const outcomeClassificationEnum = pgEnum(
   "outcome_classification",
   OUTCOME_CLASSIFICATIONS,
 );
 
 export const ANSWER_CONFIDENCES = ["sure", "partial_elimination", "guess"] as const;
+export type AnswerConfidence = (typeof ANSWER_CONFIDENCES)[number];
 export const answerConfidenceEnum = pgEnum("answer_confidence", ANSWER_CONFIDENCES);
 
 // ── Sessions ───────────────────────────────────────────────────────────────
 export const SESSION_CONTEXTS = ["mock", "diagnostic", "pacing_trainer", "drill"] as const;
+export type SessionContext = (typeof SESSION_CONTEXTS)[number];
 export const sessionContextEnum = pgEnum("session_context", SESSION_CONTEXTS);
 
 export const SESSION_STATUSES = [

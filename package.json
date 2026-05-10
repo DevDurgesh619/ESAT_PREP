@@ -18,6 +18,7 @@
     "db:seed:schools": "tsx scripts/seed/seed-schools.ts",
     "db:seed:topics": "tsx scripts/seed/seed-topics.ts",
     "db:import": "tsx scripts/import-content/index.ts",
+    "db:seed:test-content": "tsx scripts/seed-test-content.ts",
     "make-admin": "tsx scripts/make-admin.ts"
   },
   "dependencies": {
@@ -25,16 +26,22 @@
     "@node-rs/argon2": "^2.0.2",
     "csv-parse": "^6.2.1",
     "drizzle-orm": "^0.36.4",
+    "katex": "^0.16.45",
     "next": "15.1.0",
     "next-auth": "5.0.0-beta.25",
     "pg": "^8.13.1",
     "react": "19.0.0",
     "react-dom": "19.0.0",
+    "react-markdown": "^10.1.0",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
     "zod": "^3.23.8"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.1",
     "@tailwindcss/postcss": "^4.0.0-beta.7",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
     "@types/node": "^22.10.2",
     "@types/pg": "^8.11.10",
     "@types/react": "19.0.1",
@@ -42,6 +49,7 @@
     "drizzle-kit": "^0.30.1",
     "eslint": "^9.17.0",
     "eslint-config-next": "15.1.0",
+    "jsdom": "^29.1.1",
     "tailwindcss": "^4.0.0-beta.7",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",

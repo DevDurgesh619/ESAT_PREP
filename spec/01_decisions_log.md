@@ -221,6 +221,51 @@ Format:
 - Decision: `scripts/import-content/importer.integration.test.ts` runs against the real ENGAA CSV by default in `pnpm test`. Skipped only when `SKIP_DB_TESTS=1` is set (for known-no-DB CI contexts). If DB is unavailable without that flag, the test FAILS LOUDLY.
 - Reasoning: User-approved tightening at plan approval. This test is the proof-of-correctness for the entire stage; silent skipping would erode confidence. Opt-out is a deliberate explicit step, not a default.
 
+## 2026-05-10 — Stage D — Action insert deferred until after confidence prompt
+
+- Decision: When the user commits an answer in the pacing trainer, no Action row is written immediately. The UI locks the option, fires `answer_selected` SessionEvent, then renders the confidence prompt panel. Once the user picks a confidence value or skips, a single INSERT writes the Action row with the chosen `answer_confidence`.
+- Reasoning: Spec §6.5 says the confidence prompt is captured "after submit but before explanation," but the Action table is append-only (Stage A trigger). Splitting the write into INSERT-with-NULL-then-UPDATE would violate the trigger. One write at the end of the user-perceived "submit" preserves the spec's intent without conflicting with append-only.
+
+## 2026-05-10 — Stage D — `time_expired` preserves `selected_option_index`
+
+- Decision: When the timer hits `target_seconds + grace`, the auto-submit fires `outcome='time_expired'` with whatever option (if any) the user had tentatively selected. Classification is still `'unanswered'` — the partial selection is purely an analytic signal.
+- Reasoning: Spec §6.3 unambiguously maps `time_expired` to `'unanswered'`. But discarding the selected option throws away signal about what the student was leaning toward. Preserving it costs nothing and feeds future analytics.
+
+## 2026-05-10 — Stage D — Trainer shape: one ContentSession wraps N questions
+
+- Decision: A pacing-trainer "session" is one `content_session` row (`context='pacing_trainer'`) with N questions in its `state` jsonb (default 10, range 1–25). Sequential play; per-question feedback; results screen at the end. No mid-session pause/resume in MVP.
+- Reasoning: User-approved at plan time. Matches the way mocks/diagnostics work — same `ContentSession` row, just a smaller `state.questions` array. Reuses the timing engine + SessionEvent helpers Stage E will need anyway.
+
+## 2026-05-10 — Stage D — 7-day anti-repetition window
+
+- Decision: `selectPracticeQuestions` excludes any `content_item` the user has an Action for in the last 7 days. The window is a single named constant (`ANTI_REPEAT_DAYS = 7`) in `src/lib/practice/select-questions.ts`. Tunable but not user-configurable in MVP.
+- Reasoning: User-approved at plan time. Long enough that repeats feel intentional, short enough that students who burn through a small pool aren't blocked for weeks. A `ContentFilter.exclude_seen_recently_days` field on curriculum tasks (Stage F) will replace this constant for finer-grained control.
+
+## 2026-05-10 — Stage D — KaTeX rendering via remark-math + rehype-katex
+
+- Decision: `MathMarkdown.tsx` (client component) wraps `react-markdown` with `remarkMath` + `rehypeKatex`. KaTeX CSS is imported once at the practice layout. Four new dependencies: `katex`, `react-markdown`, `remark-math`, `rehype-katex`.
+- Reasoning: Best-supported pure-JS LaTeX renderer (vs MathJax — heavier, asynchronous). Display + inline both work. ENGAA + UAT-UK content embeds `$x^2$` and `$$\dfrac{1}{2}$$` directly in question_body and option text; this lets us serve item bodies as Markdown-with-LaTeX directly without a custom parser.
+
+## 2026-05-10 — Stage D — Lightweight SessionEvent policy implementation
+
+- Decision: `logEvent(context, eventType, ...)` no-ops when the policy says skip. Policy: if `context ∈ {mock, diagnostic}` log everything; else log only `question_viewed`, `answer_selected`, `submit`. Helper lives in `src/lib/timing/session-event.ts`. Stage E will lean on the same helper for full mock event capture — same call sites, different policy outcome.
+- Reasoning: Spec §2.13 differentiates the two regimes. Centralizing the gate in one helper (rather than scattering `if (context === 'mock')` through every UI/server-action) makes the policy auditable and makes Stage E a no-code-change behavior shift for the practice surface.
+
+## 2026-05-10 — Stage D — Mark-as-guess and answer_confidence are independent signals
+
+- Decision: The "mark as guess" toggle (mid-flow, before commit) does NOT auto-fill the post-commit confidence prompt. The two are stored independently on the Action row (`was_marked_guess` boolean, `answer_confidence` enum). They CAN disagree, and the disagreement is itself analytic signal (e.g., "marked guess but picked 'I knew it'" → under-confidence pattern Stage F may flag).
+- Reasoning: User-approved at plan time. Auto-filling would conflate a tactical choice ("I'm guessing — abandon strategically") with a metacognitive reflection ("how confident was I, in retrospect"). Spec §6.5 is silent on the relationship; the safer default is independence.
+
+## 2026-05-10 — Stage D — DB fixture (not URL param) for short-timer Playwright test
+
+- Decision: The timer-expiry test uses a seeded `content_item` with `external_id='test_short_timer_q01'`, `default_target_seconds=1`, `version.target_seconds=1`. Inserted by `scripts/seed-test-content.ts` which refuses to run when `NODE_ENV='production'`. Combined with `PACING_HARD_STOP_GRACE_SECONDS=2` env var (set by Playwright's webServer), the hard-stop fires at 1+2=3s.
+- Reasoning: User-approved at plan time. URL-param "test mode" timers were rejected — they leave a client-controllable timer attack surface in production code. DB-fixture + env-var both NODE_ENV-gated means production has no path to a sub-89s timer.
+
+## 2026-05-10 — Stage D — `PACING_HARD_STOP_GRACE_SECONDS` env override
+
+- Decision: `getPacingHardStopGraceSeconds()` (in `src/lib/timing/target-seconds.ts`) reads `process.env.PACING_HARD_STOP_GRACE_SECONDS` if set, falling back to the spec default 30. The env var is ignored when `NODE_ENV='production'` — production cannot reach this code path.
+- Reasoning: Pairs with the DB-fixture decision above. Lets the Playwright webServer set 2s for the timer test without touching production behavior.
+
 ---
 
 ## Pre-launch checklist (open items)
@@ -246,3 +291,8 @@ Tracked here for visibility — do not block prototype build but must be resolve
 - [ ] DPDP/GDPR data-export endpoint.
 - [ ] OAuth providers (Google, Apple) — adapter tables already in schema.
 - [ ] Counsellor signup + onboarding (Stage G).
+- [ ] Replace `ANTI_REPEAT_DAYS` constant with per-curriculum-task `ContentFilter.exclude_seen_recently_days` (Stage F).
+- [ ] Drill items (`item_type='drill_item'`) for the trainer — post-MVP. Trainer is exam_items only today.
+- [ ] Pause / resume for pacing trainer — deferred (mocks need it more, Stage E will introduce the state machine).
+- [ ] Rate-limit `submitAttempt` server action so a runaway client cannot DoS the action table.
+- [ ] Accessibility audit for `MathMarkdown` output: KaTeX HTML with screen-reader fallback (`aria-hidden` math span + MathML alternative).

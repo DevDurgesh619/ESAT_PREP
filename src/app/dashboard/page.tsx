@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { signOut } from "@/auth";
 import { requireUser } from "@/lib/session";
 
@@ -20,6 +21,16 @@ export default async function DashboardPage() {
         <p><strong>Target sitting:</strong> {cu.profile.targetSitting}</p>
         <p><strong>Weekly hours:</strong> {cu.profile.weeklyHoursAvailable}</p>
       </div>
+      <div className="mt-6 flex gap-3">
+        <Link
+          href="/practice/pacing/start"
+          className="rounded bg-black px-4 py-2 text-sm text-white"
+          data-testid="dashboard-pacing-link"
+        >
+          Pacing trainer
+        </Link>
+      </div>
+
       <form
         action={async () => {
           "use server";
