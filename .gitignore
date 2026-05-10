@@ -50,3 +50,6 @@ content/questions/
 
 # Next.js generated
 next-env.d.ts
+
+# Admin paper trail (Stage C)
+scripts/admin_promotions.log

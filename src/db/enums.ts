@@ -292,3 +292,15 @@ export const PACING_SUMMARY = ["comfortable", "tight", "over_target"] as const;
 // ── Auth tokens (Stage B) ──────────────────────────────────────────────────
 export const AUTH_TOKEN_PURPOSES = ["email_verification", "password_reset"] as const;
 export const authTokenPurposeEnum = pgEnum("auth_token_purpose", AUTH_TOKEN_PURPOSES);
+
+// ── Content audit (Stage C) ────────────────────────────────────────────────
+export const CONTENT_ITEM_AUDIT_ACTIONS = [
+  "status_flip",
+  "rights_status_flip",
+  "qa_passed",
+  "other",
+] as const;
+export const contentItemAuditActionEnum = pgEnum(
+  "content_item_audit_action",
+  CONTENT_ITEM_AUDIT_ACTIONS,
+);

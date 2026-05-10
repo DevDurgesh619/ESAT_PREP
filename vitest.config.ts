@@ -5,6 +5,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
+    testTimeout: 60_000,
     globals: false,
     // Load .env so tests that import db (and therefore need DATABASE_URL,
     // EMAIL_ENC_KEY, etc.) don't fail at import time. The actual DB-touching

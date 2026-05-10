@@ -75,6 +75,11 @@ export const contentItems = pgTable(
       .notNull()
       .default("pending"),
 
+    // Idempotency key for CSV bulk imports (Stage C). Nullable so Wallick-original
+    // items written via an admin UI later don't need one. UNIQUE so re-imports
+    // collapse to UPDATE-or-no-op rather than duplicate INSERTs.
+    externalId: text("external_id"),
+
     reusabilityRating: reusabilityRatingEnum("reusability_rating"),
 
     // 89 default for ESAT exam_items; see spec §2.6.
@@ -97,6 +102,7 @@ export const contentItems = pgTable(
     primaryTopicIdx: index("content_item_primary_topic_idx").on(t.primaryTopicId),
     statusIdx: index("content_item_status_idx").on(t.status),
     rightsIdx: index("content_item_rights_idx").on(t.rightsReviewStatus),
+    externalIdUnique: uniqueIndex("content_item_external_id_uq").on(t.externalId),
   }),
 );
 

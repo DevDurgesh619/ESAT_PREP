@@ -15,3 +15,4 @@ export * from "./outcomes";
 export * from "./auth";
 export * from "./auth-tokens";
 export * from "./onboarding";
+export * from "./content-audit";

@@ -16,11 +16,14 @@
     "db:seed": "tsx scripts/seed/index.ts",
     "db:seed:courses": "tsx scripts/seed/seed-courses.ts",
     "db:seed:schools": "tsx scripts/seed/seed-schools.ts",
-    "db:seed:topics": "tsx scripts/seed/seed-topics.ts"
+    "db:seed:topics": "tsx scripts/seed/seed-topics.ts",
+    "db:import": "tsx scripts/import-content/index.ts",
+    "make-admin": "tsx scripts/make-admin.ts"
   },
   "dependencies": {
     "@auth/drizzle-adapter": "^1.7.4",
     "@node-rs/argon2": "^2.0.2",
+    "csv-parse": "^6.2.1",
     "drizzle-orm": "^0.36.4",
     "next": "15.1.0",
     "next-auth": "5.0.0-beta.25",

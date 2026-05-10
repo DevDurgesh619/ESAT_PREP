@@ -6,6 +6,38 @@ const pool = new Pool({
     process.env.DATABASE_URL ?? "postgres://esat:esat_dev@localhost:5432/esat",
 });
 
+export async function pgQuery<T extends Record<string, unknown>>(
+  sql: string,
+  params: unknown[] = [],
+): Promise<T[]> {
+  const { rows } = await pool.query<T>(sql, params);
+  return rows;
+}
+
+export async function promoteToAdmin(email: string): Promise<void> {
+  const eh = hashEmail(email);
+  await pool.query(`UPDATE "user" SET role='admin' WHERE email_hash=$1`, [eh]);
+}
+
+export async function importEngaaFixture(): Promise<void> {
+  // Run the import via tsx as a child process so the test mirrors the CLI path.
+  const { spawnSync } = await import("node:child_process");
+  const result = spawnSync(
+    "tsx",
+    ["scripts/import-content/index.ts", "content/questions/engaa_2023_section_1.csv"],
+    { stdio: "pipe" },
+  );
+  if (result.status !== 0) {
+    throw new Error(
+      `import failed: status=${result.status}\n${result.stdout?.toString() ?? ""}\n${result.stderr?.toString() ?? ""}`,
+    );
+  }
+}
+
+export async function clearEngaaContent(): Promise<void> {
+  await pool.query(`DELETE FROM content_item WHERE external_id LIKE 'engaa_2023_s1_q%'`);
+}
+
 /**
  * Read the most recent dev_email_outbox row for a given email + purpose.
  * Returns the verification or reset URL extracted from metadata.

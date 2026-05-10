@@ -171,6 +171,58 @@ Format:
 
 ---
 
+## 2026-05-10 — Stage C — `content_item.external_id` for idempotent re-imports
+
+- Decision: New nullable `text UNIQUE` column on `content_item`. CSV's `content_item_external_id` maps directly. Re-import looks up `WHERE external_id = $1` to find the existing row.
+- Reasoning: Spec doesn't name an idempotency key; without one, re-imports duplicate. Nullable so future Wallick-original items written via an admin UI don't need an external id.
+
+## 2026-05-10 — Stage C — `content_item_audit` table (data-only at MVP)
+
+- Decision: New table `(id, content_item_id, actor_user_id, action_type, from_value, to_value, occurred_at, notes)` plus enum `content_item_audit_action` ∈ {`status_flip`, `rights_status_flip`, `qa_passed`, `other`}. Every admin flip of `status` or `rights_review_status` writes a row in the same transaction as the update. **No admin UI displays the table at MVP** — it's a data-only paper trail.
+- Reasoning: User-approved Stage C addition. Cheap to add now, expensive to retrofit because historical decisions can't be reconstructed. Admin UI to browse the log lands when QA workflows need it.
+
+## 2026-05-10 — Stage C — QA-flag detection rule
+
+- Decision: Import sets `status = 'qa_pending'` if the CSV `question_body` contains `[DIAGRAM:` OR `See source PDF`; else `status = 'active'`. Verified against the ENGAA fixture: 8 rows match (Q4, Q5, Q6, Q7, Q12, Q15, Q27, Q31). On re-import, status is **not** reset — manual admin flips win.
+- Reasoning: Spec doesn't define a marker convention; the captured ENGAA dataset uses these two textual markers consistently per its companion audit. Pinning the rule lets the importer choose the correct initial status without per-row metadata.
+
+## 2026-05-10 — Stage C — v2.1 spec correction: option count widens to 4–8
+
+- Decision: ContentItem option count accepted as 4–8 (was 4–5 per spec §5.1). Validation in `src/lib/content/validation.ts` enforces the new range.
+- Reasoning: Real ENGAA Section 1 questions have up to 8 options (A–H). Spec §16.1 lists ENGAA as legitimate prototype content. The 4–5 limit reflects ESAT alone (A–E) and is too tight for the ENGAA / NSAA / PAT subset the prototype uses. v2.1 spec correction needed; flagged in the v2.1 candidate list.
+
+## 2026-05-10 — Stage C — v2.1 spec correction: secondary topics may cross modules
+
+- Decision: Secondary topic slugs may resolve to a different module than `content_item.module`. The `TopicResolver.resolve(slug, module)` (module-strict) is used for primary; `resolveAny(slug)` is used for secondaries. Spec §5.2 ("secondary_topic_ids must reference Topics with the same module as primary_topic_id") is widened.
+- Reasoning: The audit-validated ENGAA fixture intentionally uses cross-module secondaries to capture genuine cross-module skill exercise. Example: Q15 is m2 (laws_of_indices) with secondary `m1.algebra.solving_quadratic_equations` — the question genuinely exercises m1 skill as a sub-step. Forcing same-module would silently lose this signal. v2.1 spec correction.
+
+## 2026-05-10 — Stage C — Versioned-field set (re-import → v2 trigger)
+
+- Decision: A re-import bumps version (`is_current` flips, new `ContentItemVersion` inserted) iff one of these fields differs from the current version: `questionBody`, `options` (full ordered array including trap_classification), `correctOptionIndex`, `explanationFast`, `explanationFull`, `explanationTraps`, `targetSeconds`. All other CSV-driven changes (difficulty_band, calculator_risk, source_paper_ref, secondary_topic_ids, etc.) update the `ContentItem` row in place.
+- Reasoning: Spec §2.7 defines the version as "what the student actually saw." Tagging metadata and source provenance don't change what a student sees, so they don't deserve a new version row. Per-spec, per-§2.7-intent, per-user-approved.
+
+## 2026-05-10 — Stage C — Per-row transactionality on bulk import
+
+- Decision: Each CSV row's upsert + version creation runs in its own `db.transaction()`. One bad row reports an error and the rest still apply. `--strict` flag aborts on first error. Final summary: `N inserted | M updated | K unchanged | E errored`.
+- Reasoning: The CSV is hand-curated — partial failures are realistic. Per-file all-or-nothing makes a single typo block 30 rows; per-row makes the failure surface obvious and the recoverable rows still land.
+
+## 2026-05-10 — Stage C — Admin bootstrap via CLI promotion script
+
+- Decision: `pnpm tsx scripts/make-admin.ts <email>` promotes an existing active user to `role='admin'`. No env-var "magic admin," no signup-with-token. Writes to `scripts/admin_promotions.log` (gitignored, append-only) with timestamp, email hash, and command-line invocation.
+- Reasoning: Keeps the signup surface single-purpose and avoids a "magic admin" code path that needs documenting and rotating pre-launch. The log file is a paper trail outside "I remember running it" — addresses user-raised concern about untraceable role escalation.
+
+## 2026-05-10 — Stage C — Pre-launch rights-gate filter deferred to Stage E
+
+- Decision: Stage C does NOT filter content by `rights_review_status = 'cleared'`. Every imported row stays `rights_review_status = 'pending'` and the admin can flip to `cleared` / `requires_replacement` via the admin UI. The mock-question selection algorithm in Stage E will gain the gate filter, gated by an env flag (off in prototype, on pre-launch).
+- Reasoning: Spec §16.3 explicitly keeps the filter off in prototype. Adding it in Stage C would break mock generation in Stages D/E where there are no `cleared` rows yet.
+
+## 2026-05-10 — Stage C — Integration test default-RUNNING posture
+
+- Decision: `scripts/import-content/importer.integration.test.ts` runs against the real ENGAA CSV by default in `pnpm test`. Skipped only when `SKIP_DB_TESTS=1` is set (for known-no-DB CI contexts). If DB is unavailable without that flag, the test FAILS LOUDLY.
+- Reasoning: User-approved tightening at plan approval. This test is the proof-of-correctness for the entire stage; silent skipping would erode confidence. Opt-out is a deliberate explicit step, not a default.
+
+---
+
 ## Pre-launch checklist (open items)
 
 Tracked here for visibility — do not block prototype build but must be resolved before launch.
@@ -184,6 +236,10 @@ Tracked here for visibility — do not block prototype build but must be resolve
 - [ ] Counsellor conversations scheduled at top 3–4 schools.
 - [x] Verify Oxford ESAT requirements — confirmed 2026-05-10 (Phase 1 + Phase 3 research).
 - [ ] Apply v2.1 spec correction: drop `cbse_aissce` from §2.4 enum.
+- [ ] Apply v2.1 spec correction: §5.1 option count widens from 4–5 to 4–8 (accommodates ENGAA A–H).
+- [ ] Apply v2.1 spec correction: §5.2 secondary_topic_ids may cross modules (cross-module skill linkage is legitimate).
+- [ ] Wire pre-launch rights-gate filter (`rights_review_status = 'cleared'`) into Stage E mock-question selection; gate via env flag.
+- [ ] Build admin UI for `content_item_audit` (browse + filter by actor / action_type / time range).
 - [ ] Wire real transactional email (Resend / Postmark / SES) and DELETE the `dev_email_outbox` table AND remove the dev-sender code path in `lib/email.ts` (do not just gate it).
 - [ ] Schedule cleanup job for `onboarding_draft` rows older than 30 days.
 - [ ] Insert rate-limit middleware in front of `/signup`, `/signin`, `/forgot-password`, `/api/auth/*` action wrappers (handler shape is rate-limit-friendly per Stage B plan §3).
