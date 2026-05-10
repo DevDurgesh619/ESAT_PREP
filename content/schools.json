@@ -1,0 +1,28 @@
+{
+  "_meta": {
+    "spec_reference": "spec §2.4",
+    "notes": [
+      "All seeded with tier='top' per Phase 3 §3.1 (named target schools).",
+      "curriculum_types values must be drawn from VALID_SCHOOL_CURRICULUM_TYPES in src/db/schema/schools.ts.",
+      "v2.1 spec correction: 'cbse_aissce' dropped (redundant with 'cbse')."
+    ]
+  },
+  "schools": [
+    { "name": "Dhirubhai Ambani International School (DAIS)", "city": "Mumbai", "country": "India", "curriculum_types": ["ib_dp", "cambridge_a_level"], "tier": "top" },
+    { "name": "Bombay International School (BIS)", "city": "Mumbai", "country": "India", "curriculum_types": ["ib_dp", "icse"], "tier": "top" },
+    { "name": "Oberoi International School", "city": "Mumbai", "country": "India", "curriculum_types": ["ib_dp"], "tier": "top" },
+    { "name": "Cathedral and John Connon School", "city": "Mumbai", "country": "India", "curriculum_types": ["icse", "ib_dp"], "tier": "top" },
+    { "name": "B.D. Somani International School", "city": "Mumbai", "country": "India", "curriculum_types": ["ib_dp"], "tier": "top" },
+    { "name": "American Embassy School (AES Delhi)", "city": "New Delhi", "country": "India", "curriculum_types": ["ib_dp"], "tier": "top" },
+    { "name": "British School Delhi", "city": "New Delhi", "country": "India", "curriculum_types": ["ib_dp", "cambridge_a_level"], "tier": "top" },
+    { "name": "Pathways World School", "city": "Aravali", "country": "India", "curriculum_types": ["ib_dp"], "tier": "top" },
+    { "name": "The International School Bangalore (TISB)", "city": "Bangalore", "country": "India", "curriculum_types": ["ib_dp", "cambridge_a_level"], "tier": "top" },
+    { "name": "Stonehill International School", "city": "Bangalore", "country": "India", "curriculum_types": ["ib_dp"], "tier": "top" },
+    { "name": "Indus International School", "city": "Bangalore", "country": "India", "curriculum_types": ["ib_dp", "cambridge_a_level"], "tier": "top" },
+    { "name": "Inventure Academy", "city": "Bangalore", "country": "India", "curriculum_types": ["ib_dp", "icse"], "tier": "top" },
+    { "name": "Oakridge International School", "city": "Hyderabad", "country": "India", "curriculum_types": ["ib_dp"], "tier": "top" },
+    { "name": "Modern School Vasant Vihar", "city": "New Delhi", "country": "India", "curriculum_types": ["cbse"], "tier": "top" },
+    { "name": "The Doon School", "city": "Dehradun", "country": "India", "curriculum_types": ["icse", "ib_dp"], "tier": "top" },
+    { "name": "Mayo College", "city": "Ajmer", "country": "India", "curriculum_types": ["cbse", "icse"], "tier": "top" }
+  ]
+}

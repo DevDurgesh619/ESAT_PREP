@@ -44,3 +44,6 @@ content/questions/
 # Local seed/scratch data
 *.tmp
 *.swp
+
+# TypeScript incremental build info
+*.tsbuildinfo
