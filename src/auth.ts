@@ -1,28 +1,14 @@
-// Auth.js v5 placeholder. Stage A scope is configuration shape only.
-//
-// IMPORTANT — Stage B integration note:
-// The @auth/drizzle-adapter expects the users table to expose Auth.js's
-// canonical columns (name, email, emailVerified, image). Our application
-// `user` table (spec §2.1) instead stores email_hash + email_encrypted,
-// display_name, password_hash, and the privacy fields (DPDP/GDPR). These
-// shapes are incompatible.
-//
-// Stage B must decide between:
-//   (a) Use NextAuth's default adapter tables for auth state, and FK them
-//       to our application `user.id`. The adapter never sees email_hash.
-//   (b) Replace the Drizzle adapter with a custom adapter that maps the
-//       Auth.js user shape onto our spec-shaped table.
-//   (c) Drop the adapter entirely and run JWT sessions backed by our own
-//       `user` table directly via a Credentials provider.
-//
-// Until that decision is made, this module exports a configured NextAuth
-// instance with JWT sessions and no adapter — sufficient for Stage A
-// typechecking and for routing scaffolds in Stage B to compile against.
+// Auth.js v5 configuration. JWT sessions, Credentials provider hitting our
+// spec-shaped `user` table. No Drizzle adapter — see Stage A decisions log.
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import { z } from "zod";
+import { verifyCredentials, signinInputSchema } from "@/lib/auth/signin";
+
+const SESSION_MAX_AGE_SEC = 30 * 24 * 60 * 60; // 30 days
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
-  session: { strategy: "jwt" },
+  session: { strategy: "jwt", maxAge: SESSION_MAX_AGE_SEC },
   providers: [
     Credentials({
       name: "email",
@@ -30,13 +16,54 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(_credentials) {
-        // Stage B implements: hashEmail → lookup → argon2 verify → status check.
-        return null;
+      async authorize(raw) {
+        const parsed = signinInputSchema.safeParse(raw);
+        if (!parsed.success) return null;
+        const result = await verifyCredentials(parsed.data);
+        if (!result.ok) return null;
+        // Auth.js will JWT-sign whatever we return here. Keep it minimal —
+        // no email, no PII; just id + status. Fresh status is reloaded
+        // from the DB on each request via lib/session.ts.
+        return { id: result.userId, status: result.status } as {
+          id: string;
+          status: string;
+        };
       },
     }),
   ],
+  callbacks: {
+    async jwt({ token, user }) {
+      if (user) {
+        token.uid = (user as { id: string }).id;
+        token.status = (user as { status?: string }).status;
+      }
+      return token;
+    },
+    async session({ session, token }) {
+      if (token.uid && session.user) {
+        (session.user as { id?: string }).id = token.uid as string;
+      }
+      return session;
+    },
+  },
   pages: {
     signIn: "/signin",
   },
 });
+
+// Module augmentation so session.user.id is typed.
+declare module "next-auth" {
+  interface Session {
+    user: {
+      id?: string;
+      name?: string | null;
+      email?: string | null;
+      image?: string | null;
+    };
+  }
+}
+
+
+// Eslint hush for the unused `z` import — keep the dep in case future callbacks
+// need it.
+void z;

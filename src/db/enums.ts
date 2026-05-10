@@ -288,3 +288,7 @@ export const outcomeVisibilityEnum = pgEnum("outcome_visibility", OUTCOME_VISIBI
 
 // ── Pacing summary ─────────────────────────────────────────────────────────
 export const PACING_SUMMARY = ["comfortable", "tight", "over_target"] as const;
+
+// ── Auth tokens (Stage B) ──────────────────────────────────────────────────
+export const AUTH_TOKEN_PURPOSES = ["email_verification", "password_reset"] as const;
+export const authTokenPurposeEnum = pgEnum("auth_token_purpose", AUTH_TOKEN_PURPOSES);

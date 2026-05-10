@@ -114,6 +114,63 @@ Format:
 
 ---
 
+## 2026-05-10 — Stage B — JWT sessions, Credentials only, no Drizzle adapter
+
+- Decision: Auth.js v5 configured with `session: { strategy: "jwt", maxAge: 30d }`, a single Credentials provider, and no Drizzle adapter. The Credentials `authorize()` calls `verifyCredentials()` against our spec-shaped `user` table (lookup by `email_hash`, argon2id verify). The Stage A adapter tables (`account`, `auth_session`, `verification_token`) remain in the schema for future OAuth use but are unused at MVP.
+- Reasoning: Closes the Stage A "Auth.js adapter integration deferred to Stage B" decision. The adapter's canonical user shape (`name`, `email`, `emailVerified`, `image`) conflicts with our privacy fields. JWT-only with our own user table is the simplest of the three documented options and adds no DB writes per request beyond a `last_active_at` bump on successful signin.
+
+## 2026-05-10 — Stage B — Email verification: full token flow, logged-only sender
+
+- Decision: Implemented the complete verification flow: signup writes a `pending_verification` user, issues an `auth_token` row with `purpose='email_verification'` (token stored as SHA-256 hash), and sends an email via `lib/email.ts`. The dev sender prints the URL to the server console AND inserts a row into `dev_email_outbox`. Real SMTP/transactional email is a pre-launch task.
+- Reasoning: Spec §2.1 has a verification status; not implementing it would mean the column ships with a value the code never sets. The logged-only sender keeps the prototype scope tight while making the surface fully testable end-to-end (Playwright reads `dev_email_outbox` to follow the link).
+
+## 2026-05-10 — Stage B — `lib/email.ts` THROWS on `NODE_ENV='production'`
+
+- Decision: The dev sender hard-throws if invoked in production. Pre-launch task: drop the `dev_email_outbox` table AND remove the dev-sender code path entirely (do not just gate it).
+- Reasoning: A no-op in production would silently swallow real verification emails — the worst possible failure mode. A throw guarantees a loud test-time failure if anyone tries to ship the dev sender. User-confirmed at plan approval.
+
+## 2026-05-10 — Stage B — `auth_token` table separate from Auth.js's `verification_token`
+
+- Decision: New `auth_token` table with columns `(id, user_id, purpose, token_hash, expires_at, consumed_at, created_at)` and a partial unique index on `(user_id, purpose) WHERE consumed_at IS NULL`. Tokens stored as SHA-256 hashes; raw tokens delivered only via email URLs. Used for both email verification and password reset via the `auth_token_purpose` enum.
+- Reasoning: The Stage A `verification_token` follows Auth.js's `(identifier, token)` PK shape designed for the adapter we're skipping. Keeping the two separate avoids re-purposing a library-shaped table and prevents replay attacks if the DB is leaked. Default TTLs: 24h for email verification, 1h for password reset.
+
+## 2026-05-10 — Stage B — `onboarding_draft` table resolves NOT NULL conflict
+
+- Decision: Multi-step onboarding state held in a new `onboarding_draft (user_id PK, step_completed, draft jsonb, updated_at)` table. Final review step transactionally INSERTs `student_profile` (with computed `target_modules` and `onboarding_completed_at = now()`) and DELETEs the draft.
+- Reasoning: `student_profile` has NOT NULL constraints on `weekly_hours_available`, `geography`, `current_year`, `target_sitting`. Stepwise persistence into `student_profile` would have required relaxing these or seeding placeholder values. The draft table is a clean separation: profile rows are always complete; partial state is its own concern.
+
+## 2026-05-10 — Stage B — Pure-function seam for rate-limit-friendly handlers
+
+- Decision: Domain logic for each auth flow lives in `src/lib/auth/<flow>.ts` (signup, signin, verifyEmail, forgotPassword, resetPassword) as a function returning a result discriminated union. Route `actions.ts` wrappers do FormData → Zod → call → redirect/error. Future rate-limit middleware can intercept at the action boundary without rewriting domain logic.
+- Reasoning: User-requested refinement during plan approval. Stage B doesn't ship the rate limiter, but the seam is in place; pre-launch task wraps these functions.
+
+## 2026-05-10 — Stage B — Password length minimum: 12 characters; argon2id
+
+- Decision: 12-character minimum enforced both client-side (HTML `minlength`) and server-side (Zod). Hashing via `@node-rs/argon2` with algorithm pinned to `2` (argon2id) — pinned numerically because TypeScript's `isolatedModules` can't import the library's `const enum`.
+- Reasoning: 12 chars + argon2id is the OWASP 2026 baseline. Under 12 is too weak for an admissions product handling parent contact details.
+
+## 2026-05-10 — Stage B — Session config: JWT, 30-day max-age
+
+- Decision: `session: { strategy: "jwt", maxAge: 2592000 }` (30 days). httpOnly + Secure (in prod) + SameSite=lax cookie via Auth.js defaults. JWT carries `uid` and `status` claims; everything else (display name, profile data) is loaded from the DB by `lib/session.ts` per request so updates aren't stale.
+- Reasoning: Spec is silent. 30 days is the conventional balance for consumer apps. Stale-status protection: even if JWT lasts 30 days, status is loaded fresh from DB on every request.
+
+## 2026-05-10 — Stage B — Post-onboarding landing route is `/dashboard` (placeholder)
+
+- Decision: `/dashboard` is the canonical landing route after onboarding completes. The Stage B implementation is a placeholder showing `target_modules`, `target_sitting`, `weekly_hours_available`, and a sign-out form. Stage F replaces it with the real readiness dashboard.
+- Reasoning: Spec §14.1 doesn't name the landing route. `/dashboard` is the obvious convention.
+
+## 2026-05-10 — Stage B — Don't-leak email enumeration in `/forgot-password`
+
+- Decision: The forgot-password endpoint always returns "Check your email" regardless of whether the email matches an account. No timing-side-channel hardening yet (token issuance only happens for real accounts, so timing differs); rate-limit middleware in front will blunt enumeration probes.
+- Reasoning: Standard defense for password-reset surfaces. Documented so anyone reviewing the auth surface knows the always-success response is intentional, not a bug.
+
+## 2026-05-10 — Stage B — Marketing consent default false
+
+- Decision: `marketing_consent` defaults to false in both DB schema and signup form (unchecked checkbox). The privacy-policy checkbox is required to submit; marketing is opt-in only.
+- Reasoning: DPDP/GDPR posture. Pre-checked marketing boxes are non-compliant.
+
+---
+
 ## Pre-launch checklist (open items)
 
 Tracked here for visibility — do not block prototype build but must be resolved before launch.
@@ -127,3 +184,9 @@ Tracked here for visibility — do not block prototype build but must be resolve
 - [ ] Counsellor conversations scheduled at top 3–4 schools.
 - [x] Verify Oxford ESAT requirements — confirmed 2026-05-10 (Phase 1 + Phase 3 research).
 - [ ] Apply v2.1 spec correction: drop `cbse_aissce` from §2.4 enum.
+- [ ] Wire real transactional email (Resend / Postmark / SES) and DELETE the `dev_email_outbox` table AND remove the dev-sender code path in `lib/email.ts` (do not just gate it).
+- [ ] Schedule cleanup job for `onboarding_draft` rows older than 30 days.
+- [ ] Insert rate-limit middleware in front of `/signup`, `/signin`, `/forgot-password`, `/api/auth/*` action wrappers (handler shape is rate-limit-friendly per Stage B plan §3).
+- [ ] DPDP/GDPR data-export endpoint.
+- [ ] OAuth providers (Google, Apple) — adapter tables already in schema.
+- [ ] Counsellor signup + onboarding (Stage G).

@@ -47,3 +47,6 @@ content/questions/
 
 # TypeScript incremental build info
 *.tsbuildinfo
+
+# Next.js generated
+next-env.d.ts

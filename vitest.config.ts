@@ -6,6 +6,11 @@ export default defineConfig({
     environment: "node",
     include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
     globals: false,
+    // Load .env so tests that import db (and therefore need DATABASE_URL,
+    // EMAIL_ENC_KEY, etc.) don't fail at import time. The actual DB-touching
+    // tests live in Playwright / integration; Vitest unit tests only need
+    // the env vars to satisfy import-time guards.
+    setupFiles: ["./scripts/load-env.ts"],
   },
   resolve: {
     alias: {
