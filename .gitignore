@@ -1,0 +1,46 @@
+# Dependencies
+node_modules
+.pnpm-store
+
+# Build output
+.next
+out
+build
+dist
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# Testing
+coverage
+.nyc_output
+playwright-report
+test-results
+
+# Drizzle metadata (keep migrations, ignore generated journal lockfiles if any)
+# (drizzle/ migrations are committed; nothing to ignore here yet)
+
+# Prototype-only content under rights review
+# Per CLAUDE.md and spec §16 — official questions stay local and uncommitted
+content/questions/
+
+# Local seed/scratch data
+*.tmp
+*.swp
