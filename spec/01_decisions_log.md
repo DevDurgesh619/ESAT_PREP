@@ -296,10 +296,10 @@ Format:
 - Decision: Anonymous retakes are unlimited. Every retake by the same `email_hash` writes a new `DiagnosticSubmission` row; the public results page reads the most recent anonymous submission for the email_hash. Signed-up users see *full* history (every prior submission) on their dashboard. No 90-day exclusion window.
 - Reasoning: Counsellors recommending the diagnostic to multiple students at the same school will hit dedupe collisions if we exclude. Anonymous = "latest is canonical"; signed-up = "we kept everything." Rate-limiting at the submit endpoint (IP + email_hash) is the abuse-protection lever, deferred to pre-launch.
 
-## 2026-05-10 — Stage E — Difficulty-weighted diagnostic scoring (user-revised; spec deviation)
+## 2026-05-10 — Stage E — Difficulty-weighted diagnostic scoring (v2.1 spec correction candidate)
 
-- Decision: Per-module diagnostic score is computed as `sum(weight(item) for correct items) / sum(weight(item) for all items)` with `weight = { easy: 1, medium: 2, hard: 3, unrated: 2 }`. The 1–9 mapping then runs against this weighted score. Deviates from a flat `correct/total` ratio.
-- Reasoning: A student who gets all hard items right shouldn't rank the same as one who got all easy items right. The 5-bucket 1–9 mapping plus the difficulty weights are explicitly flagged as "tune post-pilot" — both are heuristics, not derived from data we don't yet have.
+- Decision: Per-module diagnostic score is computed as `sum(weight(item) for correct items) / sum(weight(item) for all items)` with `weight = { easy: 1, medium: 2, hard: 3, unrated: 2 }`. The 1–9 mapping then runs against this weighted score.
+- Reasoning: A student who gets all hard items right shouldn't rank the same as one who got all easy items right. Stage F applies the same weighting principle across every readiness surface. **Promoted to v2.1 spec correction candidate 2026-05-11** — when the spec refreshes, the weighted formula becomes canonical and §9.1's "honest readiness estimation" intent is served by an explicit, documented difficulty signal rather than a footnote. The 5-bucket 1–9 mapping plus the difficulty weights are explicitly flagged as "tune post-pilot" — both are heuristics, not derived from data we don't yet have.
 
 ## 2026-05-10 — Stage E — Explicit-evidence diagnostic results copy (user-revised)
 
@@ -343,6 +343,7 @@ Tracked here for visibility — do not block prototype build but must be resolve
 - [ ] Apply v2.1 spec correction: drop `cbse_aissce` from §2.4 enum.
 - [ ] Apply v2.1 spec correction: §5.1 option count widens from 4–5 to 4–8 (accommodates ENGAA A–H).
 - [ ] Apply v2.1 spec correction: §5.2 secondary_topic_ids may cross modules (cross-module skill linkage is legitimate).
+- [ ] Apply v2.1 spec correction: §9.1 readiness/diagnostic scoring uses **difficulty-weighted** ratio, not flat `correct/total`. Weights: `{ easy: 1, medium: 2, hard: 3, unrated: 2 }`. Spec §9.1's intent is honest readiness estimation; the weighted formula serves that intent better than the unweighted one (a student who gets all hard items right must rank above one who got all easy items right).
 - [ ] Wire pre-launch rights-gate filter (`rights_review_status = 'cleared'`) into Stage E mock-question selection; gate via env flag.
 - [ ] Build admin UI for `content_item_audit` (browse + filter by actor / action_type / time range).
 - [ ] Wire real transactional email (Resend / Postmark / SES) and DELETE the `dev_email_outbox` table AND remove the dev-sender code path in `lib/email.ts` (do not just gate it).
