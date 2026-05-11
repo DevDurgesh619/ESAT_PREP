@@ -75,7 +75,7 @@ test("anonymous diagnostic: begin → answer all → results page → email capt
   // Every per-module readiness line must follow the explicit-evidence form.
   const moduleLine = page.locator('[data-testid^="diag-module-"]').first();
   await expect(moduleLine).toBeVisible();
-  await expect(moduleLine).toContainText(/Based on \d+ questions?, your \w+ readiness range is \d+–\d+ \(/);
+  await expect(moduleLine).toContainText(/Based on \d+ questions?, your \w+ readiness range is [\d.]+–[\d.]+ \(/);
 
   // Email capture.
   await page.fill('[data-testid="diag-email"]', DIAG_EMAIL);

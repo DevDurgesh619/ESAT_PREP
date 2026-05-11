@@ -1,16 +1,20 @@
 // Pure: turn the 12 Action rows of a diagnostic session into a
 // DiagnosticResult per spec §2.17 + §11.
 //
-// Score model (Stage E decision — deviation from the spec's flat ratio):
-//   weight(item) = { easy: 1, medium: 2, hard: 3, unrated: 2 }
+// Score model (v2.1 spec correction candidate — see decisions log 2026-05-11):
+//   weight(item) = DIFFICULTY_WEIGHTS  (shared with Stage F readiness)
 //   score_module = sum(weight(item) for correctly-answered items)
 //                  / sum(weight(item) for all items in module)
 //
-// 1–9 mapping: 5 hardcoded buckets. Tune post-pilot.
+// 1–9 mapping: linear via lib/readiness/calibration.rawToCenter (shared
+// with Stage F's rolling-30d readiness so diagnostic and dashboard agree).
 //
-// Range framing (spec §9): every per-module display is mid-band ± 1 with an
-// explicit confidence label and sample-size N rendered in the result page.
+// Range framing (spec §9): every per-module display is center ± diagnostic
+// band with an explicit confidence label and sample-size N rendered in
+// the result page.
 import type { DiagnosticResult } from "@/db/schema/diagnostic";
+import { DIFFICULTY_WEIGHTS } from "@/lib/readiness/weights";
+import { rawToCenter } from "@/lib/readiness/calibration";
 
 export type ResultActionInput = {
   module: string;
@@ -21,8 +25,6 @@ export type ResultActionInput = {
   primaryTopicLevel1Slug: string | null;
   primaryTopicLevel1Name: string | null;
 };
-
-const WEIGHT = { easy: 1, medium: 2, hard: 3, unrated: 2 } as const;
 
 function isCorrect(cls: string): boolean {
   return cls === "correct_fast" || cls === "correct_slow";
@@ -37,19 +39,28 @@ function isWrongOrSlow(cls: string): boolean {
   );
 }
 
-/** 5-bucket heuristic; returns a 2-wide range on the 1–9 ESAT scale. */
-export function scoreToBand(score: number): { low: number; high: number } {
-  if (score < 0.3) return { low: 2, high: 4 };
-  if (score < 0.5) return { low: 3, high: 5 };
-  if (score < 0.7) return { low: 4, high: 6 };
-  if (score < 0.85) return { low: 5, high: 7 };
-  return { low: 6, high: 8 };
-}
-
+/**
+ * Diagnostic confidence thresholds. With only ~3 questions per module,
+ * even the most generous mapping returns 'low' for every module. Spec
+ * §9.1's n<20/20–49/≥50 thresholds apply to rolling-30d readiness (Stage F),
+ * not the diagnostic.
+ */
 export function confidenceForN(n: number): "low" | "medium" | "high" {
   if (n < 4) return "low";
   if (n <= 8) return "medium";
   return "high";
+}
+
+/**
+ * Diagnostic range: half-width is wider than Stage F's tightest band because
+ * a single-session estimate is inherently noisier than a 30-day aggregate.
+ * Hardcoded 1.0 half-width — clamped to [1.0, 9.0]. Tune post-pilot.
+ */
+function diagnosticRange(center: number): { low: number; high: number } {
+  return {
+    low: Math.max(1.0, Math.round((center - 1.0) * 10) / 10),
+    high: Math.min(9.0, Math.round((center + 1.0) * 10) / 10),
+  };
 }
 
 export function computeDiagnosticResult(
@@ -72,14 +83,15 @@ export function computeDiagnosticResult(
     let totalWeight = 0;
     let correctWeight = 0;
     for (const a of items) {
-      const w = WEIGHT[a.difficultyBand];
+      const w = DIFFICULTY_WEIGHTS[a.difficultyBand];
       totalWeight += w;
       if (isCorrect(a.outcomeClassification)) correctWeight += w;
     }
     const score = totalWeight === 0 ? 0 : correctWeight / totalWeight;
-    perModuleRange[m] = scoreToBand(score);
+    const center = rawToCenter(score);
+    perModuleRange[m] = diagnosticRange(center);
     perModuleConfidence[m] = confidenceForN(items.length);
-    perModuleMid[m] = (perModuleRange[m]!.low + perModuleRange[m]!.high) / 2;
+    perModuleMid[m] = center;
   }
 
   // Weakest / strongest by mid; ties → first alphabetically.

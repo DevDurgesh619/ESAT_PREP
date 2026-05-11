@@ -429,7 +429,7 @@ export async function submitMock(
   userId: string,
   confirmedBlanks: boolean,
 ): Promise<SubmitMockResult> {
-  return await db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     const rows = await tx
       .select()
       .from(contentSessions)
@@ -447,17 +447,33 @@ export async function submitMock(
     // Auto-expire if the clock ran out.
     if (isExpired(state.started_at, state.total_time_seconds)) {
       await expireMockInTx(tx, sessionId, userId, state);
-      return { status: "expired", sessionId };
+      return { status: "expired" as const, sessionId };
     }
 
     const blankCount = countBlankQuestions(state);
     if (blankCount > 0 && !confirmedBlanks) {
-      return { status: "needs_blank_confirmation", blankCount };
+      return { status: "needs_blank_confirmation" as const, blankCount };
     }
 
     await finalizeMock(tx, sessionId, userId, state, false);
-    return { status: "submitted", sessionId };
+    return { status: "submitted" as const, sessionId };
   });
+
+  // Stage F hooks: complete any linked curriculum task; replan priorities.
+  if (result.status === "submitted" || result.status === "expired") {
+    try {
+      const [{ markTaskCompletedFromSession }, { replanForUser }] = await Promise.all([
+        import("@/lib/curriculum/task-bridge"),
+        import("@/lib/curriculum/replan"),
+      ]);
+      await markTaskCompletedFromSession(sessionId);
+      await replanForUser(userId, "mock_complete");
+    } catch (e) {
+      console.error("[submitMock] task/replan hook failed (non-fatal)", e);
+    }
+  }
+
+  return result;
 }
 
 // Used by e2e tests + future cron jobs to force-expire long-abandoned mocks.

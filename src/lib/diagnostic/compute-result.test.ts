@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
   computeDiagnosticResult,
-  scoreToBand,
   confidenceForN,
   formatModuleRangeCopy,
   type ResultActionInput,
@@ -26,13 +25,9 @@ function a(
   };
 }
 
-describe("scoreToBand", () => {
-  it("buckets 0 → 2-4", () => expect(scoreToBand(0)).toEqual({ low: 2, high: 4 }));
-  it("0.4 → 3-5", () => expect(scoreToBand(0.4)).toEqual({ low: 3, high: 5 }));
-  it("0.6 → 4-6", () => expect(scoreToBand(0.6)).toEqual({ low: 4, high: 6 }));
-  it("0.8 → 5-7", () => expect(scoreToBand(0.8)).toEqual({ low: 5, high: 7 }));
-  it("0.95 → 6-8", () => expect(scoreToBand(0.95)).toEqual({ low: 6, high: 8 }));
-});
+// scoreToBand was removed in Stage F — the diagnostic now uses the shared
+// linear `rawToCenter` from lib/readiness/calibration. See calibration.test.ts
+// for the full edge-case coverage of the mapping function.
 
 describe("confidenceForN", () => {
   it("n<4 → low", () => expect(confidenceForN(3)).toBe("low"));
@@ -44,22 +39,29 @@ describe("confidenceForN", () => {
 });
 
 describe("computeDiagnosticResult", () => {
-  it("difficulty-weighted: all-hard correct beats all-easy correct", () => {
+  it("difficulty-weighted: all-easy-correct centers higher on the scale than mostly-wrong-hard", () => {
     const allEasy = computeDiagnosticResult([
       a("m1", "easy", "correct_fast"),
       a("m1", "easy", "correct_fast"),
       a("m1", "easy", "correct_fast"),
     ]);
-    // 3 easy items, all correct → 3/3 weight = 1.0 → 6-8 band
-    expect(allEasy.per_module_estimated_range.m1).toEqual({ low: 6, high: 8 });
+    // 3 easy items, all correct → weighted ratio = 1.0 → linear center ~8.07.
+    // Diagnostic ±1.0 half-width → range ~ {7.1, 9.0} (clamped to 9 ceiling).
+    const re = allEasy.per_module_estimated_range.m1!;
+    expect(re.low).toBeGreaterThan(7.0);
+    expect(re.high).toBe(9.0);
 
     const mixedWrongHard = computeDiagnosticResult([
       a("m1", "easy", "correct_fast"),
       a("m1", "hard", "wrong_fast"),
       a("m1", "hard", "wrong_fast"),
     ]);
-    // 1 + 3 + 3 = 7 weight; correct = 1 → 1/7 ≈ 0.14 → 2-4 band
-    expect(mixedWrongHard.per_module_estimated_range.m1).toEqual({ low: 2, high: 4 });
+    // weighted ratio = 1 / (1 + 3 + 3) ≈ 0.143 → linear center ≈ 1.95 → range [1.0, 2.95].
+    const r = mixedWrongHard.per_module_estimated_range.m1!;
+    expect(r.low).toBe(1.0);
+    expect(r.high).toBeGreaterThan(2.5);
+    expect(r.high).toBeLessThan(3.5);
+    expect(re.low).toBeGreaterThan(r.high);
   });
 
   it("low confidence when sample size is small", () => {
@@ -71,14 +73,14 @@ describe("computeDiagnosticResult", () => {
     expect(r.per_module_confidence.m1).toBe("low");
   });
 
-  it("identifies weakest and strongest modules by mid-range", () => {
+  it("identifies weakest and strongest modules", () => {
     const r = computeDiagnosticResult([
       a("m1", "easy", "correct_fast"),
       a("m1", "easy", "correct_fast"),
-      a("m1", "easy", "correct_fast"), // m1 perfect → 6-8 (mid 7)
+      a("m1", "easy", "correct_fast"), // m1 perfect
       a("m2", "easy", "wrong_fast"),
       a("m2", "easy", "wrong_fast"),
-      a("m2", "easy", "wrong_fast"), // m2 zero → 2-4 (mid 3)
+      a("m2", "easy", "wrong_fast"), // m2 zero
     ]);
     expect(r.strongest_module).toBe("m1");
     expect(r.weakest_module).toBe("m2");

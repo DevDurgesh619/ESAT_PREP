@@ -326,6 +326,61 @@ Format:
 - Decision: `src/lib/db/pg-array.ts` exports two helpers that emit `ARRAY[$1, $2, ...]::T[]` literals while still parameterizing each value individually. The pacing-trainer pool query (Stage D's per-module loop) is refactored to use it; the mock selector's topic-group join uses it from day one.
 - Reasoning: User-flagged at Stage E plan approval. Drizzle's `${arr}::text[]` binds JS arrays as record-typed parameters which PG rejects — a per-element loop was Stage D's workaround. The helper resolves the bug class cleanly with no SQL-injection surface.
 
+## 2026-05-11 — Stage F — Difficulty-weighted readiness unified with diagnostic via `lib/readiness/weights.ts`
+
+- Decision: `DIFFICULTY_WEIGHTS = { easy: 1, medium: 2, hard: 3, unrated: 2 }` lives in one module (`src/lib/readiness/weights.ts`). Stage E's diagnostic and Stage F's rolling-30d readiness both import the same constant. The Stage E private `WEIGHT` constant in `compute-result.ts` is removed.
+- Reasoning: Promoted to v2.1 spec correction candidate on 2026-05-11. Two consumers of the same number must never disagree; centralizing the constant makes a future spec refresh a one-line change.
+
+## 2026-05-11 — Stage F — Linear (not bucketed) raw→center calibration via `lib/readiness/calibration.ts`
+
+- Decision: `rawToCenter(raw)` is linear: `center = 4.5 + (raw - 0.5) × (2.5 / 0.35)`, clamped to `[1.0, 9.0]`. Anchors are the spec §9.1 reference points (median raw → 4.5, 90th percentile raw → 7.0). Stage E's bucketed `scoreToBand` is removed; both the diagnostic and the dashboard readiness use this shared function.
+- Reasoning: Buckets create a UI artifact — students within a bucket see identical ranges regardless of progress, and crossing a boundary causes a jarring jump. Linear is more honest until pilot data lets us calibrate the curve properly (post-pilot fit).
+
+## 2026-05-11 — Stage F — Confidence thresholds tied to spec §9.1 verbatim
+
+- Decision: `confidenceBandForN(n)` returns `{band: 0.7, label: 'low'}` for `n<20`, `{band: 0.4, label: 'medium'}` for `20≤n<50`, `{band: 0.2, label: 'high'}` for `n≥50`. The diagnostic keeps Stage E's n<4/≤8/>8 thresholds (its sample size is always ~3 per module).
+- Reasoning: Spec §9.1 step 3 is unambiguous. The dashboard's rolling-30d window often hits these counts; the diagnostic doesn't.
+
+## 2026-05-11 — Stage F — Lazy task generation on dashboard load (vs eager onboarding-time)
+
+- Decision: `replanForUser` is called on every dashboard render. There is no signup-time / onboarding-time task bootstrap. Idempotency is the entire safety contract — re-running the dashboard generates zero new tasks unless the underlying state changed.
+- Reasoning: Eager bootstrap creates failure modes (signup races, transactional emails dependent on task creation). Lazy is simpler and the dashboard is a natural render boundary. Stage F's Playwright suite asserts that a refresh inserts zero new tasks (passed).
+
+## 2026-05-11 — Stage F — Replan call sites; `insertAction` deliberately not touched
+
+- Decision: `replanForUser(userId, reason)` is called on: `dashboard_load` (every render); `diagnostic_complete` (in `linkDiagnosticToUser`); `mock_complete` (in `submitMock`); `profile_changed` (when target_modules / weekly_hours_available change — when that surface exists). `action_wrong_slow` is NOT a call site — Stage D's `insertAction` stays pure.
+- Reasoning: Wiring replan inside `insertAction` would couple a write-path helper to a generation engine and create a real-time review-injection ergonomic that the next dashboard load already achieves. Acceptable for MVP; flagged for post-pilot if students complain about latency.
+
+## 2026-05-11 — Stage F — Task generation idempotency via `task_key` in `content_filter.metadata`
+
+- Decision: Every generated task carries a deterministic `task_key` string stored on `content_filter.metadata.task_key`. Generator skips if a pending/in_progress task with the same key already exists. Keys: `practice_set:<module>:weekof:YYYY-WW`, `mock:<module>:after_practice`, `review:<topicId>:weekof:YYYY-WW`, `rest:day:YYYY-MM-DD`, `diagnostic:once`.
+- Reasoning: Idempotency without a unique constraint. Buckets (week / day / once) drive when a key changes naturally; stale tasks are dropped by `replan` when the week rolls over.
+
+## 2026-05-11 — Stage F — JEE-overlap modal computed from the FULL eligible pool, stored on metadata
+
+- Decision: For each generated task, the modal `jee_overlap` value across the **full eligible pool of items the task could draw from** (not a pre-selected subset) is computed at generation time and stored as `content_filter.metadata.jee_overlap_modal`. Practice tasks use the module-level pool; review tasks use the topic-level pool. The dashboard reads this for the JEE badge; `replan` reads it to re-apply modulation when weekly_hours changes.
+- Reasoning: Tasks don't have a `jee_overlap` column. Computing modal at generation time avoids a column addition and keeps modulation algorithmic. User-clarified at Stage F plan approval — the full pool, not a sample.
+
+## 2026-05-11 — Stage F — Review-trigger threshold relaxed: ≥1 wrong_slow OR ≥1 wrong_strategic_abandon
+
+- Decision: Review tasks are generated for topics with **at least one** `wrong_slow` or `wrong_strategic_abandon` Action in the last 7 days. (Stage F plan originally drafted ≥2; user-revised at approval.)
+- Reasoning: The higher bar rarely fires organically — most students hit one wrong_slow per topic per week, not two. Cost of injecting a 5-minute review on a single signal is small; cost of NOT injecting when the student is clearly weak is bigger.
+
+## 2026-05-11 — Stage F — Rest-task threshold raised from 5 days to 14 days
+
+- Decision: Rest tasks fire when the user has had ≥1 Action on each of the last **14 calendar days**. (Stage F plan originally drafted 5; user-revised at approval.) Copy: "You've practiced 14 days running — take a rest day."
+- Reasoning: Five days is the baseline expectation for an ESAT candidate 2–3 months from sitting; rest acknowledgment at that frequency is patronizing. Fourteen-day streaks are genuine and worth celebrating.
+
+## 2026-05-11 — Stage F — Default readiness target hardcoded at 7.0
+
+- Decision: The dashboard's "Target: 7.0+" comparison uses a global default. No per-user / per-module target field exists yet.
+- Reasoning: Spec §9.2 says default 7.0, configurable. Configurability deferred to post-MVP. Flagged on pre-launch checklist.
+
+## 2026-05-11 — Stage F — Diagnostic banner threshold: 14 days
+
+- Decision: The dashboard's "Your diagnostic from N days ago" banner renders only when the most-recent linked DiagnosticSubmission has `submitted_at` within the last 14 days. Older diagnostics surface in history (post-MVP UI) but not as a banner.
+- Reasoning: A diagnostic from 30 days ago has lost informational value as a "compare against your current readiness" trigger. The banner is a temporal nudge, not a permanent record.
+
 ---
 
 ## Pre-launch checklist (open items)
@@ -365,3 +420,9 @@ Tracked here for visibility — do not block prototype build but must be resolve
 - [ ] Wire pre-launch rights-gate filter into the mock + diagnostic selectors (currently relaxed per spec §16.3).
 - [ ] Mock pause/resume — deferred. Consider when mock volume picks up; refresh-resilience handles short interruptions today.
 - [ ] Mock review screen with explanation toggles + per-question replay (Stage F territory, but flagged here).
+- [ ] Tune the linear calibration anchor points (median 0.50→4.5, 90th-pct 0.85→7.0) against pilot data.
+- [ ] Per-user readiness target column on `student_profile` (§9.2 says configurable; MVP hardcodes 7.0).
+- [ ] Real-time review-task injection inside `insertAction` (currently deferred to next dashboard load).
+- [ ] Replace task-`generation_bucket = weekof` with calendar-day rollover if students complain about week-long task persistence.
+- [ ] Trend over last N sessions (§9.2). MVP shows current rolling-30d readiness only.
+- [ ] `CrossCurriculumMapping` table population for the full JEE-to-ESAT overlap mapper (§10.4 post-MVP).

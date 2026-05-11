@@ -139,7 +139,7 @@ export async function recordAttemptOnQuestion(
 }
 
 export async function advanceTrainer(sessionId: string): Promise<{ done: boolean }> {
-  return await db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     const [row] = await tx
       .select()
       .from(contentSessions)
@@ -172,15 +172,32 @@ export async function advanceTrainer(sessionId: string): Promise<{ done: boolean
         .update(contentSessions)
         .set({ rawScore: raw })
         .where(eq(contentSessions.id, sessionId));
-      return { done: true };
+      return { done: true, userId: row.userId };
     }
     state.currentQuestionIndex = nextIndex;
     await tx
       .update(contentSessions)
       .set({ state: state as unknown as never })
       .where(eq(contentSessions.id, sessionId));
-    return { done: false };
+    return { done: false, userId: row.userId };
   });
+
+  // Stage F hooks fire when a trainer session completes (advance past last):
+  // mark any linked curriculum task complete; let the dashboard load handle
+  // the cheap replan (avoids a second tx-level replan call here that the
+  // dashboard would have idempotently no-op'd anyway).
+  if (result.done) {
+    try {
+      const { markTaskCompletedFromSession } = await import(
+        "@/lib/curriculum/task-bridge"
+      );
+      await markTaskCompletedFromSession(sessionId);
+    } catch (e) {
+      console.error("[advanceTrainer] complete-task hook failed (non-fatal)", e);
+    }
+  }
+
+  return { done: result.done };
 }
 
 export type TrainerResults = {

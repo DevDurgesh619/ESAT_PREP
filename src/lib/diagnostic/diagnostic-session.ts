@@ -466,7 +466,7 @@ export async function linkDiagnosticToUser(
   emailHash: string,
   userId: string,
 ): Promise<{ linkedSubmissions: number; linkedSessions: number }> {
-  return await db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     // Find anonymous submissions for this email_hash.
     const subs = await tx
       .select({
@@ -496,4 +496,19 @@ export async function linkDiagnosticToUser(
 
     return { linkedSubmissions: subs.length, linkedSessions: sessionIds.length };
   });
+
+  // Stage F hook: replan after diagnostic linkage so the new user's first
+  // dashboard load is deterministic. Lazy dashboard-load replan would catch
+  // this anyway, but firing here makes tests less timing-dependent.
+  // Dynamic import to avoid a circular import via lib/curriculum/generate.ts.
+  if (result.linkedSubmissions > 0) {
+    try {
+      const { replanForUser } = await import("@/lib/curriculum/replan");
+      await replanForUser(userId, "diagnostic_complete");
+    } catch (e) {
+      console.error("[linkDiagnosticToUser] replan failed (non-fatal)", e);
+    }
+  }
+
+  return result;
 }
