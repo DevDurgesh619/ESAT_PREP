@@ -269,6 +269,11 @@
     background-color: var(--background);
     color: var(--text);
     font-feature-settings: "cv11", "ss01";
+    /* Hard guard: nothing in the page should produce a horizontal scrollbar
+       at the document level. Specific wide surfaces (long math, code
+       blocks, markdown tables) get their own overflow-x: auto so they
+       scroll inside their container rather than the whole page. */
+    overflow-x: hidden;
   }
 
   ::selection {
@@ -285,6 +290,32 @@
 /* Subtle cyan focus/hover glow for emphasis surfaces. */
 @utility glow-brand {
   box-shadow: var(--glow-brand);
+}
+
+/* Block-level math (rendered by rehype-katex as `<span class="katex-display">`)
+   can overflow on narrow viewports — give it its own scrollable strip rather
+   than pushing the whole page wide. */
+.math-md .katex-display {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding: 0.25rem 0;
+}
+.math-md .katex {
+  max-width: 100%;
+}
+
+/* Long words / URLs / question slugs shouldn't force horizontal scroll. */
+.math-md {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Markdown images (figure cards) constrained to container width. */
+.math-md img {
+  max-width: 100%;
+  height: auto;
 }
 
 /* Markdown tables (rendered via remark-gfm) — readable on both themes. */

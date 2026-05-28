@@ -90,17 +90,21 @@ export function AppHeader({
           </form>
         </nav>
 
-        {/* Mobile theme toggle + nav trigger */}
+        {/* Mobile theme toggle + nav trigger. The hamburger lives in the top
+           bar for tertiary items (Sign out, Admin, Outbox); primary nav
+           (Home / Practice / Mock / History) is the bottom tab bar. */}
         <div className="flex items-center gap-1 md:hidden">
           <ThemeToggle />
           <Sheet>
             <SheetTrigger asChild>
               <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Open navigation"
+                variant="outline"
+                size="sm"
+                aria-label="Open navigation menu"
+                className="gap-1.5 px-2.5"
               >
-                <Menu />
+                <Menu className="size-4" aria-hidden="true" />
+                <span>Menu</span>
               </Button>
             </SheetTrigger>
           <SheetContent side="right" className="w-72">
