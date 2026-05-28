@@ -32,7 +32,7 @@
     "drizzle-orm": "^0.36.4",
     "katex": "^0.16.45",
     "lucide-react": "^1.14.0",
-    "next": "15.1.0",
+    "next": "15.5.18",
     "next-auth": "5.0.0-beta.25",
     "pg": "^8.13.1",
     "radix-ui": "^1.4.3",
