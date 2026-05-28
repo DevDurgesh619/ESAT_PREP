@@ -1,2 +1,315 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 @import "katex/dist/katex.min.css";
+
+@custom-variant dark (&:is([data-theme="dark"] *));
+
+/*
+  Stage UI.3 — Light theme (default) + Dark theme toggle.
+  Both themes override the same custom-property names so every consumer
+  that reads `--background`, `--surface`, `--brand-500`, `--success-soft`,
+  etc. auto-switches with the theme. No component edits required.
+
+  Default = light (matched-premium aesthetic). Toggle to dark via
+  `<html data-theme="dark">` (set by the ThemeProvider client component).
+
+  Surface ladder (depth via layering):
+    --background       page (lowest)
+    --surface          cards
+    --surface-muted    subtle fills / inputs / pills
+    --surface-raised   popovers / dialogs / sheets
+*/
+:root {
+  color-scheme: light;
+
+  /* ── Surfaces ──────────────────────────────────────────────────────── */
+  --background:     oklch(0.985 0.003 264); /* cool off-white page */
+  --surface:        oklch(1     0     0);   /* pure white card */
+  --surface-muted:  oklch(0.965 0.006 264); /* subtle gray inputs/pills */
+  --surface-raised: oklch(0.995 0.002 264); /* dialogs / popovers */
+
+  --border-default: oklch(0.91 0.008 264);
+  --border-strong:  oklch(0.82 0.012 264);
+
+  /* ── Text (AA on light surfaces — body text needs ≥4.5:1) ─────────── */
+  --text:        oklch(0.18 0.015 264); /* near-black ink */
+  --text-muted:  oklch(0.40 0.015 264); /* ~7:1 on white */
+  --text-subtle: oklch(0.45 0.012 264); /* ~5.5:1 on white — AA for body */
+
+  /* ── Brand: deeper cyan ladder tuned for light backgrounds ─────────── */
+  --brand-50:  oklch(0.97 0.025 200);
+  --brand-100: oklch(0.93 0.050 200);
+  --brand-200: oklch(0.87 0.080 200);
+  /* In light mode brand-300/400/500 all collapse to the AA-passing primary
+   * tone. The ladder normally provides visual hierarchy via lightness, but
+   * on white backgrounds anything lighter than ~L=0.50 fails WCAG-AA for
+   * body text. Components rely on background tints + borders (e.g.
+   * `bg-brand-500/10`, `border-brand-500/30`) for the hierarchy instead. */
+  --brand-300: oklch(0.50 0.155 200);
+  --brand-400: oklch(0.50 0.155 200);
+  --brand-500: oklch(0.50 0.155 200); /* primary — AA on white */
+  --brand-600: oklch(0.42 0.140 201);
+  --brand-700: oklch(0.34 0.120 202);
+  --brand-800: oklch(0.26 0.090 203);
+  --brand-900: oklch(0.20 0.070 204);
+  --brand-contrast: oklch(0.99 0 0);  /* white text on deep cyan */
+
+  /* ── Sentiment (each: base text-tone / soft fill / border) ─────────── */
+  --success:        oklch(0.45 0.130 155); /* forest green */
+  --success-soft:   oklch(0.94 0.050 155); /* light mint */
+  --success-border: oklch(0.75 0.100 155);
+
+  --warning:        oklch(0.55 0.150 65);  /* amber */
+  --warning-soft:   oklch(0.96 0.045 75);  /* light cream */
+  --warning-border: oklch(0.78 0.100 70);
+
+  --error:          oklch(0.50 0.200 25);  /* deep red */
+  --error-soft:     oklch(0.95 0.025 22);  /* light rose */
+  --error-border:   oklch(0.75 0.130 22);
+
+  /* ── Cool slate ("ink") ladder for incidental neutral accents ─────── */
+  --ink-50:  oklch(0.99 0.003 255);
+  --ink-100: oklch(0.96 0.005 255);
+  --ink-200: oklch(0.92 0.007 256);
+  --ink-300: oklch(0.84 0.010 257);
+  --ink-400: oklch(0.72 0.014 258);
+  --ink-500: oklch(0.55 0.018 259);
+  --ink-600: oklch(0.42 0.018 260);
+  --ink-700: oklch(0.32 0.016 261);
+  --ink-800: oklch(0.23 0.014 262);
+  --ink-900: oklch(0.16 0.013 263);
+
+  /* ── Elevation (more pronounced on light to read as raised) ───────── */
+  --shadow-xs: 0 1px 2px 0 oklch(0 0 0 / 0.06);
+  --shadow-sm: 0 1px 3px 0 oklch(0 0 0 / 0.10), 0 1px 2px -1px oklch(0 0 0 / 0.08);
+  --shadow-md: 0 4px 12px -2px oklch(0 0 0 / 0.10), 0 2px 6px -2px oklch(0 0 0 / 0.06);
+  --shadow-lg: 0 12px 32px -4px oklch(0 0 0 / 0.12), 0 6px 14px -6px oklch(0 0 0 / 0.08);
+  --glow-brand: 0 0 0 1px oklch(0.50 0.155 200 / 0.30), 0 0 14px -2px oklch(0.50 0.155 200 / 0.30);
+
+  /* ── shadcn/ui canonical token aliases ─────────────────────────────── */
+  --background-alias: var(--background);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--text);
+  --primary: var(--brand-500);
+  --primary-foreground: var(--brand-contrast);
+  --secondary: var(--surface-muted);
+  --secondary-foreground: var(--text);
+  --muted: var(--surface-muted);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--surface-muted);
+  --accent-foreground: var(--text);
+  --destructive: var(--error);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: var(--border-default);
+  --input: var(--border-default);
+  --ring: var(--brand-500);
+  --radius: 0.5rem;
+}
+
+/*
+  Dark theme — same charcoal-navy + electric-cyan palette as Stage UI.2.
+  Engaged via `<html data-theme="dark">` (set by the ThemeProvider).
+*/
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --background:     oklch(0.15  0.012 264);
+  --surface:        oklch(0.195 0.015 263);
+  --surface-muted:  oklch(0.245 0.016 263);
+  --surface-raised: oklch(0.235 0.018 263);
+
+  --border-default: oklch(0.30 0.012 263);
+  --border-strong:  oklch(0.40 0.015 263);
+
+  --text:        oklch(0.97 0.005 260);
+  --text-muted:  oklch(0.74 0.010 260);
+  --text-subtle: oklch(0.64 0.012 260);
+
+  --brand-50:  oklch(0.96 0.030 199);
+  --brand-100: oklch(0.91 0.050 199);
+  --brand-200: oklch(0.85 0.090 198);
+  --brand-300: oklch(0.83 0.120 197);
+  --brand-400: oklch(0.81 0.140 197);
+  --brand-500: oklch(0.78 0.145 197);
+  --brand-600: oklch(0.70 0.140 198);
+  --brand-700: oklch(0.58 0.120 199);
+  --brand-800: oklch(0.44 0.095 200);
+  --brand-900: oklch(0.32 0.070 201);
+  --brand-contrast: oklch(0.17 0.020 250);
+
+  --success:        oklch(0.80 0.150 155);
+  --success-soft:   oklch(0.30 0.055 155);
+  --success-border: oklch(0.45 0.085 155);
+
+  --warning:        oklch(0.84 0.140 85);
+  --warning-soft:   oklch(0.32 0.055 75);
+  --warning-border: oklch(0.50 0.085 80);
+
+  --error:          oklch(0.72 0.170 22);
+  --error-soft:     oklch(0.31 0.090 22);
+  --error-border:   oklch(0.48 0.140 22);
+
+  --ink-50:  oklch(0.97 0.005 255);
+  --ink-100: oklch(0.90 0.008 255);
+  --ink-200: oklch(0.80 0.010 256);
+  --ink-300: oklch(0.68 0.015 257);
+  --ink-400: oklch(0.56 0.018 258);
+  --ink-500: oklch(0.46 0.020 259);
+  --ink-600: oklch(0.38 0.020 260);
+  --ink-700: oklch(0.30 0.018 261);
+  --ink-800: oklch(0.24 0.016 262);
+  --ink-900: oklch(0.19 0.015 263);
+
+  --shadow-xs: 0 1px 2px 0 oklch(0 0 0 / 0.40);
+  --shadow-sm: 0 1px 3px 0 oklch(0 0 0 / 0.45), 0 1px 2px -1px oklch(0 0 0 / 0.45);
+  --shadow-md: 0 4px 12px -2px oklch(0 0 0 / 0.50), 0 2px 6px -2px oklch(0 0 0 / 0.45);
+  --shadow-lg: 0 12px 32px -4px oklch(0 0 0 / 0.55), 0 6px 14px -6px oklch(0 0 0 / 0.45);
+  --glow-brand: 0 0 0 1px oklch(0.78 0.145 197 / 0.35), 0 0 18px -2px oklch(0.78 0.145 197 / 0.45);
+
+  --destructive-foreground: oklch(0.99 0 0);
+  --brand-contrast: oklch(0.17 0.020 250);
+}
+
+@theme inline {
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+
+  /* Semantic colors exposed as Tailwind utilities */
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-raised: var(--surface-raised);
+  --color-border: var(--border-default);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-subtle: var(--text-subtle);
+
+  /* Brand cyan utilities (bg-brand-500, text-brand-400, ring-brand-500 …) */
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+  --color-brand-contrast: var(--brand-contrast);
+
+  /* Sentiment utilities */
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-border: var(--success-border);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-border: var(--warning-border);
+  --color-error: var(--error);
+  --color-error-soft: var(--error-soft);
+  --color-error-border: var(--error-border);
+
+  /* Cool slate ("ink") ladder utilities */
+  --color-ink-50: var(--ink-50);
+  --color-ink-100: var(--ink-100);
+  --color-ink-200: var(--ink-200);
+  --color-ink-300: var(--ink-300);
+  --color-ink-400: var(--ink-400);
+  --color-ink-500: var(--ink-500);
+  --color-ink-600: var(--ink-600);
+  --color-ink-700: var(--ink-700);
+  --color-ink-800: var(--ink-800);
+  --color-ink-900: var(--ink-900);
+
+  /* shadcn canonical aliases */
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Elevation utilities (shadow-xs … shadow-lg) */
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-color: var(--border-default);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--text);
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  ::selection {
+    background-color: var(--brand-500);
+    color: var(--brand-contrast);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Subtle cyan focus/hover glow for emphasis surfaces. */
+@utility glow-brand {
+  box-shadow: var(--glow-brand);
+}
+
+/* Markdown tables (rendered via remark-gfm) — readable on both themes. */
+.math-md table {
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+}
+.math-md table thead tr {
+  background-color: var(--surface-1);
+}
+.math-md table th,
+.math-md table td {
+  border: 1px solid var(--border-default);
+  padding: 0.4rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+.math-md table th {
+  font-weight: 600;
+}
+.math-md table tbody tr:nth-child(even) {
+  background-color: color-mix(in oklch, var(--surface-1) 50%, transparent);
+}

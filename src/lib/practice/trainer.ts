@@ -182,18 +182,20 @@ export async function advanceTrainer(sessionId: string): Promise<{ done: boolean
     return { done: false, userId: row.userId };
   });
 
-  // Stage F hooks fire when a trainer session completes (advance past last):
-  // mark any linked curriculum task complete; let the dashboard load handle
-  // the cheap replan (avoids a second tx-level replan call here that the
-  // dashboard would have idempotently no-op'd anyway).
+  // Stage F / G.1 hooks fire when a trainer session completes (advance past
+  // last): mark any linked curriculum task complete, then replan so the
+  // "Up next" queue reflects this session's signal before the student lands
+  // on results or returns to the dashboard. replanForUser is idempotent.
   if (result.done) {
     try {
-      const { markTaskCompletedFromSession } = await import(
-        "@/lib/curriculum/task-bridge"
-      );
+      const [{ markTaskCompletedFromSession }, { replanForUser }] = await Promise.all([
+        import("@/lib/curriculum/task-bridge"),
+        import("@/lib/curriculum/replan"),
+      ]);
       await markTaskCompletedFromSession(sessionId);
+      await replanForUser(result.userId, "trainer_complete");
     } catch (e) {
-      console.error("[advanceTrainer] complete-task hook failed (non-fatal)", e);
+      console.error("[advanceTrainer] complete-task/replan hook failed (non-fatal)", e);
     }
   }
 

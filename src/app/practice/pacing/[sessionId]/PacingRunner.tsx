@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Clock, X } from "lucide-react";
 import { MathMarkdown } from "@/lib/markdown/MathMarkdown";
 import {
   recordQuestionViewed,
@@ -7,8 +8,16 @@ import {
   type SubmitAttemptResult,
 } from "./actions";
 import { Feedback } from "./Feedback";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { QuestionImage } from "@/components/question-image";
+import { MODULE_LABELS } from "@/components/modules";
+import { cn } from "@/lib/utils";
+import type { Module } from "@/db/enums";
 
-type RunnerOption = { index: number; body: string };
+type RunnerOption = { index: number; body: string; image_path?: string | null };
 
 type Props = {
   sessionId: string;
@@ -18,14 +27,19 @@ type Props = {
   targetSeconds: number;
   hardStopGraceSeconds: number;
   questionBody: string;
+  questionImagePath?: string | null;
+  optionsTableImagePath?: string | null;
   options: RunnerOption[];
 };
 
-type Phase =
-  | "answering"
-  | "confidence"      // user has locked an answer; choose confidence
-  | "submitting"      // server action in flight
-  | "feedback";       // Feedback panel showing
+const CONTENT_IMAGE_PREFIX = "/api/content-image/";
+function stripContentImagePrefix(url: string): string {
+  return url.startsWith(CONTENT_IMAGE_PREFIX)
+    ? url.slice(CONTENT_IMAGE_PREFIX.length)
+    : url;
+}
+
+type Phase = "answering" | "confidence" | "submitting" | "feedback";
 
 type Intent = "answered" | "skipped" | "time_expired";
 
@@ -40,14 +54,12 @@ export function PacingRunner(props: Props) {
   const submittedRef = useRef(false);
   const hardStopAt = props.targetSeconds + props.hardStopGraceSeconds;
 
-  // Fire question_viewed once.
   useEffect(() => {
     void recordQuestionViewed(props.sessionId, props.questionIndex);
     startedAtRef.current = Date.now();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.sessionId, props.questionIndex]);
 
-  // Timer tick.
   useEffect(() => {
     if (phase !== "answering") return;
     const id = setInterval(() => {
@@ -55,9 +67,11 @@ export function PacingRunner(props: Props) {
       setElapsed(e);
       if (e >= hardStopAt && !submittedRef.current) {
         submittedRef.current = true;
-        // Auto-submit with intent='time_expired'. The server's classifyOutcome
-        // maps time_expired → 'unanswered' even if a selection was made.
-        void doSubmit({ intent: "time_expired", spentSeconds: e, confidence: null });
+        void doSubmit({
+          intent: "time_expired",
+          spentSeconds: e,
+          confidence: null,
+        });
       }
     }, 250);
     return () => clearInterval(id);
@@ -112,65 +126,114 @@ export function PacingRunner(props: Props) {
 
   if (phase === "confidence" || phase === "submitting") {
     return (
-      <div data-testid="confidence-panel" className="space-y-4">
-        <p className="text-sm text-gray-600">
-          Answer locked. How confident were you?
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {(["sure", "partial_elimination", "guess"] as const).map((c) => (
-            <button
-              key={c}
-              disabled={phase === "submitting"}
-              onClick={() => {
-                void doSubmit({ intent: "answered", spentSeconds: elapsed, confidence: c });
-              }}
-              data-testid={`confidence-${c}`}
-              className="rounded border border-gray-300 bg-white px-3 py-2 text-sm disabled:opacity-50"
-            >
-              {c === "sure" ? "I knew it" : c === "partial_elimination" ? "I narrowed it down" : "I guessed"}
-            </button>
-          ))}
-          <button
-            disabled={phase === "submitting"}
-            onClick={() => {
-              void doSubmit({ intent: "answered", spentSeconds: elapsed, confidence: null });
-            }}
-            data-testid="confidence-skip"
-            className="rounded border border-gray-300 bg-white px-3 py-2 text-sm text-gray-600 disabled:opacity-50"
-          >
-            Skip
-          </button>
-        </div>
-        {/* Acknowledge but don't auto-fill: the guess toggle and confidence
-            are independent signals (see plan §4.7). */}
-        {markedGuess && (
-          <p className="text-xs text-gray-500">
-            You marked this as a guess. Confidence is still your call.
+      <Card data-testid="confidence-panel" className="gap-0">
+        <div className="px-4 py-5 sm:px-6 sm:py-6">
+          <p className="text-sm text-text-muted">
+            Answer locked. How confident were you?
           </p>
-        )}
-      </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {(["sure", "partial_elimination", "guess"] as const).map((c) => (
+              <Button
+                key={c}
+                type="button"
+                variant="outline"
+                disabled={phase === "submitting"}
+                onClick={() =>
+                  void doSubmit({
+                    intent: "answered",
+                    spentSeconds: elapsed,
+                    confidence: c,
+                  })
+                }
+                data-testid={`confidence-${c}`}
+              >
+                {c === "sure"
+                  ? "I knew it"
+                  : c === "partial_elimination"
+                    ? "I narrowed it down"
+                    : "I guessed"}
+              </Button>
+            ))}
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={phase === "submitting"}
+              onClick={() =>
+                void doSubmit({
+                  intent: "answered",
+                  spentSeconds: elapsed,
+                  confidence: null,
+                })
+              }
+              data-testid="confidence-skip"
+            >
+              Skip
+            </Button>
+          </div>
+          {markedGuess ? (
+            <p className="mt-3 text-xs text-text-subtle">
+              You marked this as a guess. Confidence is still your call.
+            </p>
+          ) : null}
+        </div>
+      </Card>
     );
   }
 
   const overdue = elapsed > props.targetSeconds;
+  const moduleName =
+    MODULE_LABELS[props.module as Module] ?? props.module;
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between text-sm">
-        <span className="text-gray-600">
-          Question {props.questionIndex + 1} of {props.totalQuestions} · {props.module}
-        </span>
-        <span
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-wide text-text-subtle">
+            Practice · {moduleName}
+          </p>
+          <p className="text-sm font-medium text-text">
+            Question <span className="tabular-nums">{props.questionIndex + 1}</span> of{" "}
+            <span className="tabular-nums">{props.totalQuestions}</span>
+          </p>
+        </div>
+        <div
           data-testid="timer"
-          className={overdue ? "font-mono text-red-600" : "font-mono text-gray-700"}
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-semibold tabular-nums shadow-xs transition-colors",
+            overdue
+              ? "border-error-border bg-error-soft text-error"
+              : "border-border bg-surface text-text",
+          )}
         >
-          {elapsed}s / target {props.targetSeconds}s
-        </span>
+          <Clock className="size-4" aria-hidden="true" />
+          <span>
+            {elapsed}s
+            <span className="ml-1 font-normal text-text-subtle">
+              / {props.targetSeconds}s
+            </span>
+          </span>
+        </div>
       </div>
 
-      <article className="rounded border border-gray-300 bg-white p-4">
-        <MathMarkdown source={props.questionBody} />
-      </article>
+      <Card className="gap-0">
+        <article className="px-4 py-5 text-sm leading-relaxed text-text sm:px-6 sm:py-6">
+          <MathMarkdown source={props.questionBody} />
+          {props.questionImagePath ? (
+            <QuestionImage path={props.questionImagePath} context="question" />
+          ) : null}
+          {props.optionsTableImagePath ? (
+            <div data-testid="options-table-image" className="mt-4">
+              <p className="mb-1 text-xs font-medium uppercase tracking-wide text-text-subtle">
+                Options
+              </p>
+              <QuestionImage
+                path={stripContentImagePrefix(props.optionsTableImagePath)}
+                context="options table"
+              />
+            </div>
+          ) : null}
+        </article>
+      </Card>
 
       <ol className="space-y-2">
         {props.options.map((o) => {
@@ -179,28 +242,55 @@ export function PacingRunner(props: Props) {
           return (
             <li key={o.index}>
               <div
-                className={`flex items-start gap-3 rounded border p-3 ${
-                  isSelected ? "border-black bg-gray-100" : "border-gray-300 bg-white"
-                } ${isEliminated ? "opacity-50 line-through" : ""}`}
                 data-testid={`option-${o.index}`}
+                className={cn(
+                  "flex items-start gap-3 rounded-md border bg-surface px-3 py-3 transition-colors",
+                  isSelected
+                    ? "border-brand-500 bg-brand-500/10 ring-1 ring-brand-500"
+                    : "border-border hover:border-border-strong",
+                  isEliminated && "opacity-50 line-through",
+                )}
               >
                 <button
                   type="button"
                   onClick={() => setSelectedIndex(o.index)}
                   data-testid={`option-select-${o.index}`}
-                  className="flex-1 text-left"
+                  className="flex flex-1 items-start gap-2.5 text-left focus-visible:outline-none"
                 >
-                  <strong className="mr-2">{String.fromCharCode(65 + o.index)}.</strong>
-                  <MathMarkdown source={o.body} className="inline" />
+                  <span
+                    className={cn(
+                      "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
+                      isSelected
+                        ? "bg-brand-500 text-background"
+                        : "bg-surface-muted text-text-muted",
+                    )}
+                  >
+                    {String.fromCharCode(65 + o.index)}
+                  </span>
+                  <span className="flex-1 text-sm text-text">
+                    <MathMarkdown
+                      source={o.body}
+                      className="inline"
+                      interactiveImages={false}
+                    />
+                    {o.image_path ? (
+                      <QuestionImage
+                        path={o.image_path}
+                        context={`option ${String.fromCharCode(65 + o.index)}`}
+                        interactive={false}
+                      />
+                    ) : null}
+                  </span>
                 </button>
                 <button
                   type="button"
                   onClick={() => toggleEliminate(o.index)}
                   data-testid={`option-eliminate-${o.index}`}
                   title="Eliminate this option"
-                  className="rounded border border-gray-200 px-2 py-1 text-xs text-gray-500 hover:text-gray-900"
+                  aria-label="Eliminate this option"
+                  className="rounded-md border border-border bg-surface p-1.5 text-text-subtle transition-colors hover:border-border-strong hover:text-text focus-visible:outline-none"
                 >
-                  ✗
+                  <X className="size-3.5" aria-hidden="true" />
                 </button>
               </div>
             </li>
@@ -208,32 +298,33 @@ export function PacingRunner(props: Props) {
         })}
       </ol>
 
-      <div className="flex items-center gap-3">
-        <button
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
           type="button"
           onClick={commitAnswer}
           disabled={selectedIndex == null}
           data-testid="commit-answer"
-          className="rounded bg-black px-4 py-2 text-white disabled:opacity-50"
         >
           Submit answer
-        </button>
-        {selectedIndex != null && (
-          <label className="flex items-center gap-2 text-xs text-gray-600">
-            <input
-              type="checkbox"
+        </Button>
+        {selectedIndex != null ? (
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="mark-guess"
               checked={markedGuess}
-              onChange={(e) => setMarkedGuess(e.target.checked)}
+              onCheckedChange={(v) => setMarkedGuess(v === true)}
               data-testid="mark-guess"
             />
-            Mark as guess
-          </label>
-        )}
+            <Label htmlFor="mark-guess" className="cursor-pointer text-xs text-text-muted">
+              Mark as guess
+            </Label>
+          </div>
+        ) : null}
         <button
           type="button"
           onClick={leaveBlank}
           data-testid="leave-blank"
-          className="ml-auto text-xs text-gray-500 underline"
+          className="ml-auto text-xs text-text-subtle underline-offset-2 hover:underline focus-visible:outline-none"
         >
           Leave blank
         </button>

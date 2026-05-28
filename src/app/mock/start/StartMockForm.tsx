@@ -1,72 +1,89 @@
 "use client";
 import { useActionState, useState } from "react";
+import { ArrowRight, TriangleAlert } from "lucide-react";
 import { startMockSession, type StartMockState } from "./actions";
 import { MOCK_TOTAL_QUESTIONS } from "@/lib/mock/constants";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { MODULE_LABELS } from "@/components/modules";
 import type { Module } from "@/db/enums";
 
 const initial: StartMockState = { error: null };
 
-const MODULE_LABEL: Record<Module, string> = {
-  m1: "Maths 1",
-  m2: "Maths 2",
-  bio: "Biology",
-  chem: "Chemistry",
-  phys: "Physics",
-};
+const NATIVE_SELECT_CLASSES =
+  "flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm";
 
 export function StartMockForm({
   targetModules,
   poolByModule,
+  initialModule,
 }: {
   targetModules: Module[];
   poolByModule: Record<string, number>;
+  initialModule?: string | null;
 }) {
   const [state, action, pending] = useActionState(startMockSession, initial);
-  const [module, setModule] = useState<Module | "">(targetModules[0] ?? "");
-  const pool = module ? poolByModule[module] ?? 0 : 0;
+  const [module, setModule] = useState<Module | "">(
+    (initialModule as Module | undefined) ?? targetModules[0] ?? "",
+  );
+  const pool = module ? (poolByModule[module] ?? 0) : 0;
   const sparse = module !== "" && pool < MOCK_TOTAL_QUESTIONS;
 
   return (
     <form action={action} className="mt-6 space-y-4">
-      <label className="block">
-        <span className="block text-sm font-medium">Module</span>
+      <div className="space-y-1.5">
+        <Label htmlFor="mock-module-select">Module</Label>
         <select
+          id="mock-module-select"
           name="module"
           required
           value={module}
           onChange={(e) => setModule(e.target.value as Module)}
-          className="mt-1 block w-full rounded border border-gray-300 px-3 py-2"
+          className={NATIVE_SELECT_CLASSES}
           data-testid="mock-module"
         >
-          <option value="" disabled>—</option>
+          <option value="" disabled>
+            —
+          </option>
           {targetModules.map((m) => (
             <option key={m} value={m}>
-              {MODULE_LABEL[m]} ({poolByModule[m] ?? 0} fresh)
+              {MODULE_LABELS[m]} ({poolByModule[m] ?? 0} fresh)
             </option>
           ))}
         </select>
-      </label>
+      </div>
 
-      {sparse && (
-        <p data-testid="mock-pool-warning" className="text-sm text-amber-700">
-          Only {pool} fresh question{pool === 1 ? "" : "s"} available in {module}
-          {" "}— this mock will run shorter than the full {MOCK_TOTAL_QUESTIONS}.
-          Content for this module is still being seeded.
+      {sparse ? (
+        <p
+          data-testid="mock-pool-warning"
+          className="flex items-start gap-2 rounded-md border border-warning-border bg-warning-soft p-3 text-sm text-warning"
+        >
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>
+            Only <span className="tabular-nums font-semibold">{pool}</span> fresh
+            question{pool === 1 ? "" : "s"} available in {module} — this mock will
+            run shorter than the full{" "}
+            <span className="tabular-nums">{MOCK_TOTAL_QUESTIONS}</span>. Content
+            for this module is still being seeded.
+          </span>
         </p>
-      )}
+      ) : null}
 
-      {state.error && (
-        <p data-testid="form-error" className="text-sm text-red-600">{state.error}</p>
-      )}
+      {state.error ? (
+        <p data-testid="form-error" className="text-sm text-error">
+          {state.error}
+        </p>
+      ) : null}
 
-      <button
+      <Button
         type="submit"
         disabled={pending || pool === 0}
-        className="rounded bg-black px-4 py-2 text-white disabled:opacity-50"
         data-testid="mock-start"
+        className="w-full sm:w-auto"
       >
         {pending ? "Starting…" : "Begin mock"}
-      </button>
+        {!pending ? <ArrowRight /> : null}
+      </Button>
     </form>
   );
 }

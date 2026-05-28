@@ -20,6 +20,9 @@ export default defineConfig({
       // grace period. NODE_ENV !== 'production' so the override is honored;
       // production never reaches this path.
       PACING_HARD_STOP_GRACE_SECONDS: "2",
+      // Allow Playwright fixtures (`external_id LIKE 'test_%'`) through the
+      // question selectors. Real students never see them.
+      E2E_ALLOW_TEST_FIXTURES: "1",
     },
   },
 });

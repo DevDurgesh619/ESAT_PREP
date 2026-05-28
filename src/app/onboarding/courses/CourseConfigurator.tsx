@@ -1,9 +1,14 @@
 "use client";
 import { useActionState, useEffect, useMemo, useState } from "react";
+import { ArrowRight, Check } from "lucide-react";
 import { computeTargetModules, TargetModulesValidationError } from "@/lib/target-modules";
 import type { Module } from "@/db/enums";
 import type { SelectedChoiceModule } from "@/db/schema/users";
 import type { CoursesStepInput } from "@/lib/onboarding/schemas";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { OnboardingStepper } from "../OnboardingStepper";
 import { submitCoursesStep, type CoursesActionState } from "./actions";
 
 type University = "cambridge" | "imperial" | "ucl" | "oxford";
@@ -46,7 +51,6 @@ export function CourseConfigurator({
   const [selectedCourseIds, setSelectedCourseIds] = useState<string[]>(
     initial?.target_course_ids ?? [],
   );
-  // Map of course_id → array of picked module per choice set.
   const [picks, setPicks] = useState<Record<string, (Module | "")[]>>(() => {
     const out: Record<string, (Module | "")[]> = {};
     for (const s of initial?.selected_choice_modules ?? []) {
@@ -99,7 +103,6 @@ export function CourseConfigurator({
       return computeTargetModules(
         selectedCourseIds,
         selectedChoiceModules,
-        // Cast: requirementsById has the right shape via duck typing for our pure fn.
         requirementsById as unknown as Parameters<typeof computeTargetModules>[2],
       );
     } catch (e) {
@@ -130,22 +133,42 @@ export function CourseConfigurator({
 
   return (
     <div>
-      <h2 className="text-xl font-semibold">Step 1 of 3 — Target courses</h2>
-      <p className="mt-1 text-sm text-gray-600">
-        Select the universities and courses you're applying to. We'll compute the
-        ESAT modules you need to prepare for.
-      </p>
+      <OnboardingStepper currentStep={1} />
 
-      <section className="mt-6">
-        <h3 className="text-sm font-medium">Universities</h3>
-        <div className="mt-2 flex flex-wrap gap-2">
+      <header className="relative mt-6 overflow-hidden rounded-xl border border-border bg-surface px-5 py-5 shadow-sm sm:px-6 sm:py-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-brand-500"
+        />
+        <p className="text-xs font-medium uppercase tracking-wide text-brand-300">
+          Step 1 of 3
+        </p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-text sm:text-3xl">
+          Where are you applying?
+        </h1>
+        <p className="mt-1.5 max-w-2xl text-sm text-text-muted">
+          Pick your universities and the courses you're aiming for. We'll work out
+          which ESAT modules you need from there.
+        </p>
+      </header>
+
+      <section className="mt-6" aria-labelledby="uni-heading">
+        <h2 id="uni-heading" className="text-sm font-semibold text-text">
+          Universities
+        </h2>
+        <p className="mt-0.5 text-xs text-text-subtle">
+          Tap any that apply.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
           {(Object.keys(UNI_LABEL) as University[]).map((u) => {
             const checked = universities.includes(u);
             return (
               <label
                 key={u}
-                className={`cursor-pointer rounded border px-3 py-1 text-sm ${
-                  checked ? "border-black bg-black text-white" : "border-gray-300 bg-white"
+                className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-medium transition-colors ${
+                  checked
+                    ? "border-brand-500 bg-brand-500 text-background shadow-sm"
+                    : "border-border bg-surface text-text hover:border-brand-500/50 hover:bg-surface-muted"
                 }`}
               >
                 <input
@@ -157,7 +180,6 @@ export function CourseConfigurator({
                       prev.includes(u) ? prev.filter((p) => p !== u) : [...prev, u],
                     );
                     if (checked) {
-                      // Deselect courses for this uni.
                       const stillSelected = selectedCourseIds.filter(
                         (id) => requirementsById[id]?.university !== u,
                       );
@@ -165,6 +187,7 @@ export function CourseConfigurator({
                     }
                   }}
                 />
+                {checked ? <Check className="size-4" aria-hidden="true" /> : null}
                 {UNI_LABEL[u]}
               </label>
             );
@@ -172,19 +195,43 @@ export function CourseConfigurator({
         </div>
       </section>
 
-      {courses === null && (
-        <p className="mt-6 text-sm text-gray-500">Loading courses…</p>
-      )}
-
-      {courses !== null && universities.length > 0 && (
-        <section className="mt-6">
-          <h3 className="text-sm font-medium">Courses</h3>
-          <ul className="mt-2 space-y-2">
+      {universities.length === 0 ? (
+        <Card className="mt-6 gap-0">
+          <div className="px-4 py-6 text-center sm:px-6">
+            <p className="text-sm font-medium text-text">No universities yet</p>
+            <p className="mt-1 text-xs text-text-muted">
+              Choose at least one university above to see its courses.
+            </p>
+          </div>
+        </Card>
+      ) : courses === null ? (
+        <Card className="mt-6 gap-0">
+          <div className="px-4 py-6 text-center sm:px-6">
+            <p className="text-sm text-text-subtle">Loading courses…</p>
+          </div>
+        </Card>
+      ) : (
+        <section className="mt-6" aria-labelledby="course-heading">
+          <h2 id="course-heading" className="text-sm font-semibold text-text">
+            Courses
+          </h2>
+          <p className="mt-0.5 text-xs text-text-subtle">
+            Pick every course you're applying to.
+          </p>
+          <ul className="mt-3 space-y-2">
             {visibleCourses.map((c) => {
               const checked = selectedCourseIds.includes(c.id);
               return (
-                <li key={c.id} className="rounded border border-gray-300 bg-white p-3" data-testid={`course-${c.id}`}>
-                  <label className="flex items-start gap-2 text-sm">
+                <li
+                  key={c.id}
+                  data-testid={`course-${c.id}`}
+                  className={`rounded-xl border bg-surface transition-colors ${
+                    checked
+                      ? "border-brand-500/60 ring-1 ring-brand-500/20"
+                      : "border-border hover:border-brand-500/40"
+                  }`}
+                >
+                  <label className="flex cursor-pointer items-start gap-3 px-4 py-3.5 sm:px-5">
                     <input
                       type="checkbox"
                       checked={checked}
@@ -195,36 +242,52 @@ export function CourseConfigurator({
                             : [...prev, c.id],
                         );
                       }}
+                      className="mt-0.5 size-4 shrink-0 cursor-pointer accent-brand-500"
                     />
-                    <span>
-                      <strong>{UNI_LABEL[c.university]}</strong> — {c.courseName}
-                      {" "}<span className="text-gray-500">({c.id})</span>
-                    </span>
-                  </label>
-
-                  {checked && (
-                    <div className="mt-2 ml-6 text-xs text-gray-700">
-                      <div>
-                        Required: {c.requiredModules.length === 0
-                          ? "—"
-                          : c.requiredModules.map((m) => MODULE_LABEL[m]).join(", ")}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                        <span className="text-sm font-semibold text-text">
+                          {UNI_LABEL[c.university]}
+                        </span>
+                        <span className="text-sm text-text">— {c.courseName}</span>
                       </div>
-                      {c.choiceModuleSets.length > 0 && (
-                        <div className="mt-2 space-y-1">
-                          {c.choiceModuleSets.map((allowed, i) => (
-                            <ChoicePicker
-                              key={i}
-                              courseId={c.id}
-                              setIndex={i}
-                              allowed={allowed}
-                              picks={picks}
-                              setPicks={setPicks}
-                            />
+                      <p className="mt-0.5 font-mono text-xs text-text-subtle">
+                        {c.id}
+                      </p>
+                      {c.requiredModules.length > 0 ? (
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                          <span className="text-xs text-text-subtle">Required:</span>
+                          {c.requiredModules.map((m) => (
+                            <Badge key={m} variant="secondary" className="font-normal">
+                              {MODULE_LABEL[m]}
+                            </Badge>
                           ))}
                         </div>
-                      )}
+                      ) : null}
                     </div>
-                  )}
+                  </label>
+
+                  {checked && c.choiceModuleSets.length > 0 ? (
+                    <div className="border-t border-border bg-surface-muted/40 px-4 py-3 sm:px-5">
+                      <p className="text-xs font-medium uppercase tracking-wide text-text-subtle">
+                        Choose your optional module
+                        {c.choiceModuleSets.length > 1 ? "s" : ""}
+                      </p>
+                      <div className="mt-2 space-y-3">
+                        {c.choiceModuleSets.map((allowed, i) => (
+                          <ChoicePicker
+                            key={i}
+                            courseId={c.id}
+                            setIndex={i}
+                            allowed={allowed}
+                            totalSets={c.choiceModuleSets.length}
+                            picks={picks}
+                            setPicks={setPicks}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
                 </li>
               );
             })}
@@ -232,45 +295,81 @@ export function CourseConfigurator({
         </section>
       )}
 
-      <section className="mt-8 rounded border border-gray-300 bg-white p-3" data-testid="target-modules">
-        <h3 className="text-sm font-medium">Your ESAT modules</h3>
-        <p className="mt-1 text-sm">
-          {targetModulesPreview.length === 0
-            ? "Select at least one course to see your required modules."
-            : targetModulesPreview.map((m) => MODULE_LABEL[m]).join(", ")}
-        </p>
+      <section
+        className="mt-8 rounded-xl border border-border bg-surface p-4 sm:p-5"
+        aria-labelledby="modules-heading"
+        data-testid="target-modules"
+      >
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 id="modules-heading" className="text-sm font-semibold text-text">
+            Your ESAT modules
+          </h2>
+          {targetModulesPreview.length > 0 ? (
+            <span className="text-xs text-text-subtle">
+              {targetModulesPreview.length} module
+              {targetModulesPreview.length === 1 ? "" : "s"}
+            </span>
+          ) : null}
+        </div>
+        {targetModulesPreview.length === 0 ? (
+          <p className="mt-2 text-sm text-text-muted">
+            Pick at least one course to see which modules you need.
+          </p>
+        ) : (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {targetModulesPreview.map((m) => (
+              <Badge key={m} variant="default">
+                {MODULE_LABEL[m]}
+              </Badge>
+            ))}
+          </div>
+        )}
       </section>
 
       <form action={action} className="mt-6">
         <input type="hidden" name="payload" value={JSON.stringify(payload)} />
-        {state.error && (
-          <p data-testid="form-error" className="text-sm text-red-600">{state.error}</p>
-        )}
-        <button
-          type="submit"
-          disabled={!isReady || pending}
-          className="mt-2 rounded bg-black px-4 py-2 text-white disabled:opacity-50"
-        >
-          {pending ? "Saving…" : "Continue"}
-        </button>
+        {state.error ? (
+          <p
+            data-testid="form-error"
+            className="mb-3 rounded-md border border-error/40 bg-error/10 px-3 py-2 text-sm text-error"
+          >
+            {state.error}
+          </p>
+        ) : null}
+        <div className="sticky bottom-0 -mx-4 border-t border-border bg-surface/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
+          <Button
+            type="submit"
+            disabled={!isReady || pending}
+            size="lg"
+            className="w-full sm:w-auto"
+          >
+            {pending ? "Saving…" : "Continue"}
+            {!pending ? <ArrowRight /> : null}
+          </Button>
+        </div>
       </form>
     </div>
   );
 }
 
 function ChoicePicker({
-  courseId, setIndex, allowed, picks, setPicks,
+  courseId, setIndex, allowed, totalSets, picks, setPicks,
 }: {
   courseId: string;
   setIndex: number;
   allowed: Module[];
+  totalSets: number;
   picks: Record<string, (Module | "")[]>;
   setPicks: (next: Record<string, (Module | "")[]>) => void;
 }) {
   const current = picks[courseId]?.[setIndex] ?? "";
+  const label =
+    totalSets > 1 ? `Choice ${setIndex + 1}` : "Module";
   return (
-    <div>
-      <span className="text-xs text-gray-500">Choice {setIndex + 1}:</span>
+    <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+      <span className="text-xs font-medium text-text-subtle sm:w-20">
+        {label}
+      </span>
       <select
         data-testid={`pick-${courseId}-${setIndex}`}
         value={current}
@@ -282,9 +381,9 @@ function ChoicePicker({
           next[courseId] = arr;
           setPicks(next);
         }}
-        className="ml-2 rounded border border-gray-300 px-2 py-1"
+        className="block w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text shadow-xs focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:flex-1"
       >
-        <option value="">—</option>
+        <option value="">— Select —</option>
         {allowed.map((m) => (
           <option key={m} value={m}>
             {MODULE_LABEL[m]}

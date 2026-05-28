@@ -8,16 +8,21 @@ export default function DiagnosticLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="border-b bg-white">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-6 py-4">
-          <h1 className="text-lg font-semibold">Free ESAT diagnostic</h1>
-          <nav className="text-sm">
-            <Link href="/signin" className="underline">Already have an account?</Link>
-          </nav>
+    <div className="min-h-dvh bg-surface-muted">
+      <header className="sticky top-0 z-30 border-b border-border bg-surface/85 backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+          <Link href="/" className="text-base font-semibold tracking-tight text-text">
+            ESAT Prep
+          </Link>
+          <Link
+            href="/signin"
+            className="text-sm font-medium text-text-muted hover:text-text"
+          >
+            Already have an account?
+          </Link>
         </div>
       </header>
-      <div className="mx-auto max-w-3xl p-6">{children}</div>
+      <div>{children}</div>
     </div>
   );
 }

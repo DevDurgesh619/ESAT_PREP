@@ -3,13 +3,30 @@ import { db } from "@/db";
 import { requireUser } from "@/lib/session";
 import { ANTI_REPEAT_DAYS } from "@/lib/practice/select-questions";
 import { pgTextArray } from "@/lib/db/pg-array";
+import { Card } from "@/components/ui/card";
 import { StartForm } from "./StartForm";
 
-export default async function StartPacingPage() {
+type Props = {
+  searchParams: Promise<{
+    module?: string;
+    count?: string;
+    topic_group?: string;
+  }>;
+};
+
+export default async function StartPacingPage({ searchParams }: Props) {
   const cu = await requireUser();
   const targetModules = cu.profile?.targetModules ?? [];
+  const sp = await searchParams;
+  const initialModule = targetModules.includes(sp.module as never)
+    ? (sp.module as string)
+    : null;
+  const parsedCount = Number(sp.count);
+  const initialCount =
+    Number.isFinite(parsedCount) && parsedCount >= 1 && parsedCount <= 25
+      ? parsedCount
+      : null;
 
-  // Per-module pool sizes (active items minus those answered in the last 7 days).
   const userId = cu.user.id;
   const rows = await db.execute(sql`
     SELECT ci.module::text AS module, count(*)::int AS pool_size
@@ -32,13 +49,30 @@ export default async function StartPacingPage() {
   }
 
   return (
-    <div>
-      <h2 className="text-xl font-semibold">89-second pacing trainer</h2>
-      <p className="mt-1 text-sm text-gray-600">
-        Pick a module and the number of questions. Each question gives you the
-        target time of the underlying exam item. Aim to answer within target.
-      </p>
-      <StartForm targetModules={targetModules} poolByModule={poolByModule} />
-    </div>
+    <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6 lg:px-8">
+      <header>
+        <p className="text-xs font-medium uppercase tracking-wide text-text-subtle">
+          Practice
+        </p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-text sm:text-3xl">
+          89-second pacing trainer
+        </h1>
+        <p className="mt-1.5 text-sm text-text-muted">
+          Pick a module and number of questions. Each item gives you the target
+          time of the underlying exam item. Aim to answer within target.
+        </p>
+      </header>
+
+      <Card className="mt-6 gap-0">
+        <div className="px-4 py-5 sm:px-6 sm:py-6">
+          <StartForm
+            targetModules={targetModules}
+            poolByModule={poolByModule}
+            initialModule={initialModule}
+            initialCount={initialCount}
+          />
+        </div>
+      </Card>
+    </main>
   );
 }

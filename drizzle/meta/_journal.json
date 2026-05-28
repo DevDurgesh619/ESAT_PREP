@@ -29,6 +29,20 @@
       "when": 1778405683757,
       "tag": "0003_keen_ironclad",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1779701480752,
+      "tag": "0004_lively_terrax",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1779795304268,
+      "tag": "0005_lively_selene",
+      "breakpoints": true
     }
   ]
 }

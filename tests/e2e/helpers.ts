@@ -158,23 +158,10 @@ export async function ensureActiveOnboardedStudent(
   await page.fill('input[name="display_name"]', "E2E Student");
   await page.fill('input[name="email"]', email);
   await page.fill('input[name="password"]', password);
-  await page.check('input[name="privacy_policy_accepted"]');
   await page.click('button[type="submit"]');
-  await page.waitForURL("**/verify/pending");
-
-  const verifyUrl = await latestDevEmailUrl(email, "email_verification");
-  if (!verifyUrl) throw new Error("verification URL not found");
-  await page.goto(verifyUrl);
-  await page.waitForURL(/\/signin/);
-
-  await page.fill('input[name="email"]', email);
-  await page.fill('input[name="password"]', password);
-  await page.click('button[type="submit"]');
+  // Stage UI.3 — signup is now auto-signin + redirect to /onboarding/courses
+  // (email verification removed for the prototype).
   await page.waitForURL(/\/onboarding\/courses|\/dashboard/);
-
-  // Fresh user — onboarding is incomplete. Sign-in may land on /dashboard
-  // and the dashboard's own guard will redirect to /onboarding/courses, but
-  // that redirect is not always observed before our URL check. Force it.
   if (!page.url().includes("/onboarding/courses")) {
     await page.goto("/onboarding/courses");
   }

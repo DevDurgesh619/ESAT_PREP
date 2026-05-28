@@ -12,6 +12,7 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import type { Module } from "@/db/enums";
+import { EXCLUDE_TEST_FIXTURES_CI } from "@/lib/content/test-fixture-filter";
 import {
   MOCK_ANTI_REPEAT_DAYS,
   MOCK_TOTAL_QUESTIONS,
@@ -72,6 +73,7 @@ async function fetchEligibleItems(
        AND ci.status = 'active'
        AND ci.item_type = 'exam_item'
        AND ci.current_version_id IS NOT NULL
+       ${EXCLUDE_TEST_FIXTURES_CI}
        AND ci.id NOT IN (
          SELECT a.content_item_id
            FROM action a

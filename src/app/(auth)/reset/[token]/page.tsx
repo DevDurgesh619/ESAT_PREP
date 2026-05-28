@@ -23,16 +23,16 @@ export default function ResetPasswordPage({ params }: Props) {
             autoComplete="new-password"
             required
             minLength={12}
-            className="mt-1 block w-full rounded border border-gray-300 px-3 py-2"
+            className="mt-1 block w-full rounded border border-border bg-surface px-3 py-2 text-text"
           />
         </label>
         {state.error && (
-          <p data-testid="form-error" className="text-sm text-red-600">{state.error}</p>
+          <p data-testid="form-error" className="text-sm text-error">{state.error}</p>
         )}
         <button
           type="submit"
           disabled={pending}
-          className="w-full rounded bg-black px-4 py-2 text-white disabled:opacity-50"
+          className="w-full rounded bg-primary px-4 py-2 font-medium text-primary-foreground disabled:opacity-50"
         >
           {pending ? "Saving…" : "Reset password"}
         </button>

@@ -116,3 +116,39 @@ describe("rowToCandidate (variable option counts)", () => {
     expect(c.courseRelevance).toEqual([]);
   });
 });
+
+describe("rowToCandidate (Stage UI.2 image columns)", () => {
+  it("defaults image fields to null/absent when columns are missing", () => {
+    const c = rowToCandidate(csvRowSchema.parse(baseRow()));
+    expect(c.questionImagePath).toBeNull();
+    expect(c.options.every((o) => o.image_path === undefined)).toBe(true);
+  });
+
+  it("threads a question diagram and a per-option diagram through", () => {
+    const r = baseRow();
+    Object.assign(r, {
+      question_image_path: "engaa_2023/q01_circuit.png",
+      option_2_image_path: "engaa_2023/q01_opt_c.png",
+    });
+    const c = rowToCandidate(csvRowSchema.parse(r));
+    expect(c.questionImagePath).toBe("engaa_2023/q01_circuit.png");
+    expect(c.options[2]!.image_path).toBe("engaa_2023/q01_opt_c.png");
+    expect(c.options[0]!.image_path).toBeUndefined();
+  });
+
+  it("accepts an image-only option (empty body but image present)", () => {
+    const r = baseRow();
+    Object.assign(r, {
+      option_0: "", option_1: "", option_2: "", option_3: "",
+      option_0_image_path: "g/a.png", option_1_image_path: "g/b.png",
+      option_2_image_path: "g/c.png", option_3_image_path: "g/d.png",
+      trap_classification_0: "distractor", trap_classification_1: "correct",
+      trap_classification_2: "distractor", trap_classification_3: "distractor",
+      correct_option_index: "1",
+    });
+    const c = rowToCandidate(csvRowSchema.parse(r));
+    expect(c.options).toHaveLength(4);
+    expect(c.options[1]!.body).toBe("");
+    expect(c.options[1]!.image_path).toBe("g/b.png");
+  });
+});

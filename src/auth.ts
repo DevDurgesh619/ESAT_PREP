@@ -5,6 +5,20 @@ import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
 import { verifyCredentials, signinInputSchema } from "@/lib/auth/signin";
 
+// In production, AUTH_SECRET MUST be a strong random value. Missing or the
+// `.env.example` placeholder degrades JWT signing to a forgeable derived
+// key — anyone could mint a session for any user. Fail-fast at boot.
+if (process.env.NODE_ENV === "production") {
+  const secret = (process.env.AUTH_SECRET ?? "").trim();
+  if (!secret || secret.startsWith("replace_me")) {
+    throw new Error(
+      "AUTH_SECRET must be set to a strong random value in production " +
+        "(`openssl rand -base64 32`). Refusing to start with a missing or " +
+        "placeholder secret.",
+    );
+  }
+}
+
 const SESSION_MAX_AGE_SEC = 30 * 24 * 60 * 60; // 30 days
 
 export const { handlers, signIn, signOut, auth } = NextAuth({

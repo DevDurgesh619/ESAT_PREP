@@ -14,32 +14,15 @@ test.afterAll(async () => {
   await deleteUserByEmail(TEST_EMAIL);
 });
 
-test("happy path: signup → verify → onboarding → review → dashboard", async ({ page }) => {
-  // 1. Signup
+test("happy path: signup → onboarding → review → dashboard", async ({ page }) => {
+  // 1. Signup — auto-signin + redirect to /onboarding/courses (Stage UI.3:
+  // email verification removed; account activated immediately).
   await page.goto("/signup");
   await page.fill('input[name="display_name"]', "Test Student");
   await page.fill('input[name="email"]', TEST_EMAIL);
   await page.fill('input[name="password"]', TEST_PASSWORD);
-  await page.check('input[name="privacy_policy_accepted"]');
-  await page.click('button[type="submit"]');
-  await page.waitForURL("**/verify/pending");
-
-  // 2. Pull verification URL out of dev_email_outbox
-  const verifyUrl = await latestDevEmailUrl(TEST_EMAIL, "email_verification");
-  expect(verifyUrl).toBeTruthy();
-
-  await page.goto(verifyUrl!);
-  await page.waitForURL(/\/signin/);
-
-  // 3. Sign in
-  await page.fill('input[name="email"]', TEST_EMAIL);
-  await page.fill('input[name="password"]', TEST_PASSWORD);
   await page.click('button[type="submit"]');
   await page.waitForURL(/\/onboarding\/courses|\/dashboard/);
-
-  // We should land on /onboarding/courses since onboarding is incomplete.
-  // The signin action redirects to /dashboard which then routes via the page's
-  // own gate to /onboarding/courses.
   if (!page.url().includes("/onboarding/courses")) {
     await page.goto("/onboarding/courses");
   }

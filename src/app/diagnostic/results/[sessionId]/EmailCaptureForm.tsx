@@ -1,67 +1,80 @@
 "use client";
 import { useActionState } from "react";
+import { ArrowRight } from "lucide-react";
 import { captureEmail, type SubmitDiagState } from "./actions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+const NATIVE_CHECKBOX_CLASSES =
+  "mt-0.5 size-4 rounded border border-input bg-surface text-brand-500 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring accent-brand-500";
 
 const initial: SubmitDiagState = { error: null, ok: false };
 
 export function EmailCaptureForm() {
   const [state, action, pending] = useActionState(captureEmail, initial);
   return (
-    <form action={action} className="mt-6 space-y-3">
-      <label className="block">
-        <span className="block text-sm font-medium">Email</span>
-        <input
+    <form action={action} className="mt-4 space-y-4">
+      <div className="space-y-1.5">
+        <Label htmlFor="diag-email">Email</Label>
+        <Input
+          id="diag-email"
           name="email"
           type="email"
           required
-          className="mt-1 block w-full rounded border border-gray-300 px-3 py-2"
+          autoComplete="email"
           data-testid="diag-email"
         />
-      </label>
-      <label className="block">
-        <span className="block text-sm font-medium">Display name (optional)</span>
-        <input
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="diag-display-name">Display name (optional)</Label>
+        <Input
+          id="diag-display-name"
           name="display_name"
           type="text"
-          className="mt-1 block w-full rounded border border-gray-300 px-3 py-2"
           data-testid="diag-display-name"
         />
-      </label>
-      <label className="flex items-start gap-2 text-sm">
+      </div>
+
+      <div className="flex items-start gap-2.5 text-sm">
         <input
+          id="diag-privacy"
+          name="privacy_policy_accepted"
           type="checkbox"
           required
-          name="privacy_policy_accepted"
-          className="mt-1"
           data-testid="diag-privacy"
+          className={NATIVE_CHECKBOX_CLASSES}
         />
-        <span>
+        <Label htmlFor="diag-privacy" className="cursor-pointer font-normal leading-snug">
           I accept the privacy policy and consent to my email being processed
           under DPDP Act 2023 / GDPR.
-        </span>
-      </label>
-      <label className="flex items-start gap-2 text-sm text-gray-700">
+        </Label>
+      </div>
+
+      <div className="flex items-start gap-2.5 text-sm text-text-muted">
         <input
-          type="checkbox"
+          id="diag-marketing"
           name="marketing_consent"
-          className="mt-1"
+          type="checkbox"
           data-testid="diag-marketing"
+          className={NATIVE_CHECKBOX_CLASSES}
         />
-        <span>Send me my result and product updates (optional).</span>
-      </label>
+        <Label htmlFor="diag-marketing" className="cursor-pointer font-normal leading-snug">
+          Send me my result and product updates (optional).
+        </Label>
+      </div>
 
-      {state.error && (
-        <p data-testid="diag-form-error" className="text-sm text-red-600">{state.error}</p>
-      )}
+      {state.error ? (
+        <p data-testid="diag-form-error" className="text-sm text-error">
+          {state.error}
+        </p>
+      ) : null}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded bg-black px-4 py-2 text-white disabled:opacity-50"
-        data-testid="diag-submit"
-      >
+      <Button type="submit" disabled={pending} data-testid="diag-submit">
         {pending ? "Saving…" : "Save result and continue"}
-      </button>
+        {!pending ? <ArrowRight /> : null}
+      </Button>
     </form>
   );
 }

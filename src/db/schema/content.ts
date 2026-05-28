@@ -31,10 +31,14 @@ import { users } from "./users";
 
 // Per spec §2.7 — option body is markdown+LaTeX; trap_classification drives
 // the explanation_traps content surface.
+// `image_path` (Stage UI.2): optional diagram for the option, stored as a path
+// relative to the gitignored content/questions/images/ directory and served
+// via /api/content-image. Absent for text-only options (the common case).
 export type ContentOption = {
   index: number;
   body: string;
   trap_classification: (typeof TRAP_CLASSIFICATIONS)[number];
+  image_path?: string;
 };
 
 export const contentItems = pgTable(
@@ -125,6 +129,15 @@ export const contentItemVersions = pgTable(
     versionNumber: integer("version_number").notNull(),
 
     questionBody: text("question_body").notNull(),
+    // Stage UI.2: optional primary diagram for the question. Path relative to
+    // content/questions/images/ (gitignored), served via /api/content-image.
+    questionImagePath: text("question_image_path"),
+    // Stage H: optional options-table diagram. When set, the renderer shows
+    // this image immediately above the lettered option buttons. Used when the
+    // CSV body carries an `[OPTIONS_TABLE: …]` marker — i.e. the answer
+    // choices are presented as a single composite image rather than per-option
+    // text. Holds the full /api/content-image/<slug>/<filename> URL.
+    optionsTableImagePath: text("options_table_image_path"),
     options: jsonb("options").notNull().default(sql`'[]'::jsonb`).$type<ContentOption[]>(),
     correctOptionIndex: integer("correct_option_index"),
     explanationFast: text("explanation_fast"),

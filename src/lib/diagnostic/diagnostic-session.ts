@@ -14,6 +14,7 @@ import { diagnosticSubmissions } from "@/db/schema/diagnostic";
 import { contentItems, contentItemVersions } from "@/db/schema/content";
 import { topics } from "@/db/schema/topics";
 import { actions as actionsTable } from "@/db/schema/actions";
+import { users } from "@/db/schema/users";
 import {
   selectDiagnosticQuestions,
   DIAGNOSTIC_TIME_SECONDS,
@@ -48,8 +49,10 @@ export type CreateDiagnosticResult = {
 };
 
 export async function createDiagnosticSession(
-  now = new Date(),
+  opts: { userId?: string; now?: Date } = {},
 ): Promise<CreateDiagnosticResult> {
+  const now = opts.now ?? new Date();
+  const ownerUserId = opts.userId ?? SENTINEL_USER_ID;
   const sel = await selectDiagnosticQuestions(now);
   if (sel.length === 0) {
     throw new DiagnosticError(
@@ -115,7 +118,7 @@ export async function createDiagnosticSession(
     const [sess] = await tx
       .insert(contentSessions)
       .values({
-        userId: SENTINEL_USER_ID,
+        userId: ownerUserId,
         context: "diagnostic",
         contentSetId,
         module: null,
@@ -128,7 +131,7 @@ export async function createDiagnosticSession(
 
     await tx.insert(sessionEvents).values({
       sessionId,
-      userId: SENTINEL_USER_ID,
+      userId: ownerUserId,
       eventType: "question_viewed",
       questionIndex: 0,
       contentItemId: sessionQuestions[0]!.content_item_id,
@@ -367,6 +370,7 @@ export async function submitDiagnostic(
       });
 
       const lvl1 = level1For(it.primaryTopicId);
+      const leaf = it.primaryTopicId ? topicById[it.primaryTopicId] : undefined;
       resultActions.push({
         module: it.module,
         difficultyBand: it.difficultyBand,
@@ -375,6 +379,9 @@ export async function submitDiagnostic(
         targetSeconds: v.targetSeconds,
         primaryTopicLevel1Slug: lvl1.slug,
         primaryTopicLevel1Name: lvl1.name,
+        primaryTopicId: it.primaryTopicId,
+        primaryTopicSlug: leaf?.slug ?? null,
+        primaryTopicName: leaf?.name ?? null,
       });
     }
 
@@ -455,6 +462,254 @@ export async function findLatestAnonymousSubmissionByHash(
     .orderBy(sql`${diagnosticSubmissions.submittedAt} DESC`)
     .limit(1);
   return rows[0] ?? null;
+}
+
+/**
+ * Submit a diagnostic for an already-signed-in user. Unlike submitDiagnostic
+ * (anonymous flow), this skips the email-capture form: the user's email +
+ * display name are read from the users table, and the resulting submission
+ * row is owned by the user from the start (no later link step). Records
+ * actions, finalizes the session, writes a submission row, and triggers a
+ * replan so the dashboard reflects the diagnostic immediately.
+ *
+ * Pre-conditions:
+ *   - The ContentSession at `sessionId` must already be owned by `userId`
+ *     (set in createDiagnosticSession when beginDiagnostic detected auth).
+ *   - The session must be in_progress.
+ */
+export async function submitDiagnosticForUser(
+  sessionId: string,
+  userId: string,
+): Promise<{ submissionId: string }> {
+  const result = await db.transaction(async (tx) => {
+    const rows = await tx
+      .select()
+      .from(contentSessions)
+      .where(eq(contentSessions.id, sessionId))
+      .limit(1);
+    const row = rows[0];
+    if (!row) throw new DiagnosticError("session not found", "session_not_found");
+    if (row.userId !== userId) {
+      throw new DiagnosticError("session not owned by user", "session_not_found");
+    }
+    // Idempotent: if already submitted, return the existing submission row.
+    if (row.sessionStatus !== "in_progress") {
+      const existing = await tx
+        .select({ id: diagnosticSubmissions.id })
+        .from(diagnosticSubmissions)
+        .where(eq(diagnosticSubmissions.diagnosticSessionId, sessionId))
+        .limit(1);
+      if (existing[0]) return { submissionId: existing[0].id };
+    }
+
+    const state = row.state as unknown as SessionStateDoc;
+
+    const versionIds = state.questions.map((q) => q.content_item_version_id);
+    const versionRows = versionIds.length === 0 ? [] : await tx
+      .select({
+        id: contentItemVersions.id,
+        contentItemId: contentItemVersions.contentItemId,
+        correctOptionIndex: contentItemVersions.correctOptionIndex,
+        targetSeconds: contentItemVersions.targetSeconds,
+      })
+      .from(contentItemVersions)
+      .where(
+        sql`${contentItemVersions.id} = ANY(${sql.raw(`ARRAY[${versionIds.map((id) => `'${id}'`).join(",")}]::uuid[]`)})`,
+      );
+    const versionsById: Record<
+      string,
+      { contentItemId: string; correctOptionIndex: number | null; targetSeconds: number }
+    > = {};
+    for (const v of versionRows) versionsById[v.id] = v;
+
+    const itemIds = state.questions.map((q) => q.content_item_id);
+    const itemRows = itemIds.length === 0 ? [] : await tx
+      .select({
+        id: contentItems.id,
+        module: contentItems.module,
+        primaryTopicId: contentItems.primaryTopicId,
+        difficultyBand: contentItems.difficultyBand,
+      })
+      .from(contentItems)
+      .where(
+        sql`${contentItems.id} = ANY(${sql.raw(`ARRAY[${itemIds.map((id) => `'${id}'`).join(",")}]::uuid[]`)})`,
+      );
+    const itemsById: Record<
+      string,
+      {
+        module: string;
+        primaryTopicId: string;
+        difficultyBand: "easy" | "medium" | "hard" | "unrated";
+      }
+    > = {};
+    for (const it of itemRows) {
+      itemsById[it.id] = {
+        module: it.module,
+        primaryTopicId: it.primaryTopicId,
+        difficultyBand: it.difficultyBand,
+      };
+    }
+
+    const topicRows = await tx
+      .select({
+        id: topics.id,
+        parentId: topics.parentId,
+        level: topics.level,
+        name: topics.name,
+        slug: topics.slug,
+      })
+      .from(topics);
+    const topicById: Record<
+      string,
+      { parentId: string | null; level: number; name: string; slug: string }
+    > = {};
+    for (const t of topicRows) {
+      topicById[t.id] = {
+        parentId: t.parentId,
+        level: t.level,
+        name: t.name,
+        slug: t.slug,
+      };
+    }
+    function level1For(topicId: string | null) {
+      if (!topicId) return { name: null, slug: null };
+      let cur: typeof topicById[string] | undefined = topicById[topicId];
+      while (cur && cur.level > 1 && cur.parentId) cur = topicById[cur.parentId];
+      if (!cur) return { name: null, slug: null };
+      return { name: cur.name, slug: cur.slug };
+    }
+
+    const resultActions: ResultActionInput[] = [];
+    for (let i = 0; i < state.questions.length; i++) {
+      const q = state.questions[i]!;
+      const v = versionsById[q.content_item_version_id];
+      const it = itemsById[q.content_item_id];
+      if (!v || !it || v.correctOptionIndex === null) continue;
+      const selected = q.selected_option_index;
+      const outcome =
+        selected === null
+          ? "skipped"
+          : selected === v.correctOptionIndex
+            ? "correct"
+            : "incorrect";
+      const within = q.time_spent_seconds <= v.targetSeconds;
+      let cls: string;
+      if (outcome === "skipped") cls = "unanswered";
+      else if (outcome === "correct") cls = within ? "correct_fast" : "correct_slow";
+      else cls = within ? "wrong_fast" : "wrong_slow";
+
+      // Only write actions if the session is still in_progress (first
+      // submit). Re-submits are no-ops.
+      if (row.sessionStatus === "in_progress") {
+        await tx.insert(actionsTable).values({
+          userId,
+          contentItemId: q.content_item_id,
+          contentItemVersionId: q.content_item_version_id,
+          context: "diagnostic",
+          contextSessionId: sessionId,
+          outcome,
+          outcomeClassification: cls as
+            | "correct_fast"
+            | "correct_slow"
+            | "wrong_fast"
+            | "wrong_slow"
+            | "unanswered",
+          selectedOptionIndex: selected,
+          timeSpentSeconds: q.time_spent_seconds,
+          wasWithinTarget: within,
+        });
+      }
+
+      const lvl1 = level1For(it.primaryTopicId);
+      const leaf = it.primaryTopicId ? topicById[it.primaryTopicId] : undefined;
+      resultActions.push({
+        module: it.module,
+        difficultyBand: it.difficultyBand,
+        outcomeClassification: cls,
+        timeSpentSeconds: q.time_spent_seconds,
+        targetSeconds: v.targetSeconds,
+        primaryTopicLevel1Slug: lvl1.slug,
+        primaryTopicLevel1Name: lvl1.name,
+        primaryTopicId: it.primaryTopicId,
+        primaryTopicSlug: leaf?.slug ?? null,
+        primaryTopicName: leaf?.name ?? null,
+      });
+    }
+
+    const computed = computeDiagnosticResult(resultActions);
+
+    if (row.sessionStatus === "in_progress") {
+      const finalState: SessionStateDoc = {
+        ...state,
+        status: "submitted",
+        submitted_at: new Date().toISOString(),
+        time_remaining_seconds: 0,
+      };
+      await tx
+        .update(contentSessions)
+        .set({
+          state: finalState,
+          sessionStatus: "submitted",
+          completedAt: sql`now()`,
+        })
+        .where(eq(contentSessions.id, sessionId));
+      await tx.insert(sessionEvents).values({
+        sessionId,
+        userId,
+        eventType: "submit",
+      });
+    }
+
+    // Pull the user's email + display name to satisfy the not-null columns
+    // on diagnostic_submission. Email values mirror what's already stored on
+    // `user` (hash + encrypted), so the row matches the schema invariant.
+    const userRows = await tx
+      .select({
+        emailHash: users.emailHash,
+        emailEncrypted: users.emailEncrypted,
+        displayName: users.displayName,
+      })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+    const u = userRows[0];
+    if (!u) throw new DiagnosticError("user not found", "session_not_found");
+
+    const retentionAfter = new Date();
+    retentionAfter.setMonth(
+      retentionAfter.getMonth() + DIAGNOSTIC_RETENTION_MONTHS,
+    );
+
+    const [submitted] = await tx
+      .insert(diagnosticSubmissions)
+      .values({
+        emailHash: u.emailHash,
+        emailEncrypted: u.emailEncrypted,
+        displayName: u.displayName,
+        targetUniversities: null,
+        diagnosticSessionId: sessionId,
+        resultSummary: computed,
+        marketingConsent: false,
+        // Signed-in users already accepted on signup; record "now" so the
+        // submission row is self-consistent.
+        privacyPolicyAcceptedAt: new Date(),
+        dataRetentionDeleteAfter: retentionAfter,
+        userId,
+      })
+      .returning({ id: diagnosticSubmissions.id });
+
+    return { submissionId: submitted!.id };
+  });
+
+  // Replan so the dashboard reflects the new diagnostic on the next load.
+  try {
+    const { replanForUser } = await import("@/lib/curriculum/replan");
+    await replanForUser(userId, "diagnostic_complete");
+  } catch (e) {
+    console.error("[submitDiagnosticForUser] replan failed (non-fatal)", e);
+  }
+
+  return result;
 }
 
 /**

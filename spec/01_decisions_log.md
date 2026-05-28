@@ -12,6 +12,33 @@ Format:
 
 ---
 
+## 2026-05-26 — Stage H — Real-content cutover + dev_fixture decommission
+
+- Decision: Imported the full ENGAA 2017–2022 + NSAA 2016–2023 paper set (886 active items across 5 modules) and decommissioned the 250 synthetic `dev_fixture_*` rows via `scripts/clear-dev-fixtures.ts`. The clear cascaded to 79 Actions, 21 ContentSets, 310 ContentSetItems, 4 ContentSessions tied to fixture-only sets. The one non-fixture `wallick_original` row (test-short-timer fixture) and all imported content stayed intact. Diagnostic anchors were re-seeded from real content via `scripts/seed-diagnostic-anchors.ts` (3 per module — m1/m2/bio/chem/phys = 15 anchors, all engaa_/nsaa_ rows) to preserve spec §11 cross-cohort comparability. ENGAA 2016 + ENGAA 2023 + the three truly missing PNGs (q97 in NSAA 2016 e13, q85 in NSAA 2019 e07, q05 in NSAA 2023 a05) are pending image extraction; the rest is 99% diagram-complete.
+- Reasoning: The synthetic dev_fixtures would have shipped fake questions to real users and biased every selection surface (practice trainer, mock engine, diagnostic, dashboard). The cutover was gated on per-paper sign-off via the /internal/ui-kit/q preview built during this stage. NSAA needed a year-aware section→paperQ mapping (18/section + E for 2016–2019; 20/section, no E for 2020–2023) — a CSV-vs-disk audit + 90 marker edits (72 initial + 8 residual fixups + 26 NSAA 2020+ corrections after fixing the mapping bug) wired every body diagram, options table, and per-option diagram across the 15 papers.
+
+## 2026-05-26 — Stage H — `[OPTIONS_TABLE]` marker + per-version field
+
+- Decision: Added a third CSV marker convention `[OPTIONS_TABLE: <desc>]` for questions whose answer choices are presented as a single composite image (a table of rows the student reads, then picks the matching letter button). New persisted field `content_item_version.options_table_image_path` (text, nullable, migration `0005_lively_selene.sql`) — full `/api/content-image/<slug>/<filename>` URL stored at import time so renderers can show the figure above the lettered option buttons in QuestionCard / DiagnosticRunner / MockRunner / PacingRunner. File-lookup priority (resolved at import time via a `fileExists` callback): `qNN_OptionTable.png` (Stage H canonical) → `qNN_optA.png` (NSAA legacy single-file convention) → `qNNb.png` (ENGAA legacy when body has exactly 1 [DIAGRAM] marker). Diff-versioned so re-imports correctly bump versions and Action rows stay pinned to prior versions.
+- Reasoning: The user's CSV authoring captured option text as short headers ("A: 20", "B: 30") while the source paper showed multi-column option tables with full per-row context. Wiring the table image above lettered buttons preserves the full detail and keeps the click-to-select interaction trivial; replicating the table inline per option would have required image-cropping or extensive CSV re-authoring. The three-file-convention lookup priority absorbs both NSAA and ENGAA disk realities without requiring a mass disk rename.
+
+## 2026-05-13 — Stage UI.2 — "Modern Product" dark theme + electric-cyan accent
+
+- Decision: Replaced the Stage UI light/ink-blue theme with a dark-only "Modern Product" theme (Linear-like): charcoal-navy surface ladder (`--background` page → `--surface` cards → `--surface-muted` fills), near-white text re-tuned for AA on dark, and an **electric-cyan brand ladder** (`--brand-50..900`, primary ≈ `oklch(0.78 0.145 197)`) used for primary buttons, focus rings, links, selected states, and the readiness range fill. Added **semantic sentiment tokens** (`--success/-soft/-border`, same for warning/error) and swept every hardcoded Tailwind palette class (`bg-emerald-50`, `text-rose-800`, `bg-amber-50`, `bg-black`, `text-gray-600`, etc.) across `src/components` + `src/app` onto these tokens. The cool "ink" ladder was repointed to a dark slate ramp; `text-ink-700` link/accent usages were bulk-swapped to `text-brand-400`. shadcn's `--accent` was kept as a neutral hover surface (distinct from the brand cyan) to avoid clobbering ghost/select hovers.
+- Reasoning: User reviewed the Stage UI result and found it flat/generic; chose (via plan-mode questions) a premium-tech dark aesthetic with cyan. Dark-only (no toggle) keeps scope contained; sentiment tokens are the load-bearing change that makes the dark migration correct rather than patchwork. Full axe re-scan on dark passed (0 serious/critical) — the prior light-theme contrast pass was invalidated by the theme change and had to be redone.
+
+## 2026-05-13 — Stage UI.2 — Brand identity
+
+- Decision: Created a brand identity: an SVG mark (`src/components/brand/Mark.tsx` — three ascending bars climbing to a target ring, "readiness rising toward target", single-color via `currentColor`), a wordmark lockup (`Logo.tsx`, "ESAT Prep" with cyan "Prep"), and a favicon (`src/app/icon.svg`). Root metadata gained a title template + `themeColor`/`colorScheme: dark`. Product name unchanged ("ESAT Prep") — renaming is strategy-level, out of build scope.
+- Reasoning: The app had text-only branding and no identity. The mark encodes the product's core idea (readiness → target) and renders cleanly at favicon size and in the header (wordmark on ≥sm, mark-only on mobile).
+
+## 2026-05-13 — Stage UI.2 — Question/option image support
+
+- Decision: Added image support to content. Schema: `content_item_version.question_image_path` (nullable text, migration `0004_lively_terrax.sql`) + `ContentOption.image_path?` inside the existing `options` JSONB (additive, backward-compatible). CSV: optional `question_image_path` + `option_0_image_path..option_7_image_path` columns (existing text-only CSVs import unchanged). Image changes are **versioned content** (threaded through `diffVersioned` + `VERSIONED_FIELDS`). `buildOptions` now treats an option as present if it has a body **or** an image (image-only options like "which graph?" are common in ESAT/NSAA). Serving: a new `/api/content-image/[...path]` route streams files from the gitignored `content/questions/images/` directory with a path-traversal guard, an extension allowlist, and immutable cache headers — **never** copied into `public/` or committed (rights posture per CLAUDE.md §16). Rendering: a `<QuestionImage>` client component renders diagrams on a light "figure card" (so scanned black-on-white diagrams stay legible on the dark theme) with click-to-zoom via the dialog primitive; wired into all three runners (diagnostic/pacing/mock) + session-review `QuestionCard`, for both question body and per-option.
+- Reasoning: Real ESAT (2016–2023) and NSAA questions being imported contain diagrams; the app previously had zero image support. Serving from disk via an API route (not `public/`) keeps rights-sensitive official-exam diagrams out of the git/static bundle while still rendering them. Live smoke test confirmed: valid → 200 image/png, missing → 404, bad extension → 404, encoded `../` traversal → 400 (blocked).
+
+---
+
 ## 2026-05-10 — Stage A — Auth library
 
 - Decision: Auth.js v5 + `@auth/drizzle-adapter`. Lucia v3 ruled out.
@@ -381,6 +408,78 @@ Format:
 - Decision: The dashboard's "Your diagnostic from N days ago" banner renders only when the most-recent linked DiagnosticSubmission has `submitted_at` within the last 14 days. Older diagnostics surface in history (post-MVP UI) but not as a banner.
 - Reasoning: A diagnostic from 30 days ago has lost informational value as a "compare against your current readiness" trigger. The banner is a temporal nudge, not a permanent record.
 
+## 2026-05-12 — Stage F.5 — Templated insight engine with pluggable hook
+
+- Decision: Post-session insights (the new ResultsInsight panel on every result page) are generated by a pure deterministic walker in [src/lib/results/insights.ts](src/lib/results/insights.ts) (`generateInsight(SessionContext) → InsightCopy`). The function is exported behind an `InsightProvider` interface; `defaultInsightProvider` points to the heuristic walker. The result pages import the provider, not the function — an LLM-backed provider can be swapped at the import site without touching surface code.
+- Reasoning: LLM-generated insight copy is more nuanced but adds API dependency, latency, and per-page cost. The MVP needs to ship deterministic, offline, unit-testable copy. The pluggable hook makes the LLM path a one-import swap later. Tracked on the pre-launch checklist.
+
+## 2026-05-12 — Stage F.5 — Insight heuristic thresholds
+
+- Decision: Headlines are walked in fixed order; first match wins. Thresholds:
+  - `fast_failing` — avg(time/target) < 0.7 AND wrong-rate > 0.40
+  - `fast_inaccurate` — avg(time/target) < 0.7 AND wrong-rate in [0.25, 0.40]
+  - `slow_accurate` — avg(time/target) > 1.3 AND correct-rate ≥ 0.7
+  - `abandoned_well` — wrong_strategic_abandon-rate ≥ 0.2 AND correct-rate ≥ 0.5
+  - `time_ran_out` — unanswered-rate ≥ 0.25
+  - `strong_session` — correct_fast-rate ≥ 0.75
+  - `mixed` — fallback; takeaways still apply where they trigger.
+- Reasoning: `fast_failing` was split from `fast_inaccurate` (single threshold treated "rushing" and "failing" identically, which masked the most actionable signal). `strong_session` tightened from 0.60 to 0.75 — 60% correct-and-fast is mid-tier for a 7.0+ target; the headline should be earned. Threshold-boundary tests pinned at wrong-rate = 0.40/0.41 and correct_fast-rate = 0.74/0.75.
+
+## 2026-05-12 — Stage F.5 — Topic-concentration takeaway suppressed below total_wrong = 5
+
+- Decision: The "X of Y wrong answers were on <topic>" bullet emits only when `total_wrong ≥ 5` AND `top_group_count / total_wrong ≥ 0.30`.
+- Reasoning: On smaller samples (3-question trainer, 2 wrong answers on the same topic) the bullet is noise: it reads as if the system has identified a weakness when it has only seen two data points. Spec §9's "honest evidence" principle applies to insight copy as much as to readiness ranges. Unit-tested at total_wrong = 4 (no bullet) and 5 (bullet emitted).
+
+## 2026-05-12 — Stage F.5 — Voice direction for insight copy
+
+- Decision: Insight headlines and takeaways are written declarative, observational, not congratulatory. Example: "You held the line on accuracy and pace" — not "Strong session — accurate and within pace across the board."
+- Reasoning: Congratulatory copy ages badly when a student sits many sessions; observational copy doesn't. The product reads as a tool that notices things, not a tool that praises. Future copy reviews should write 2–3 alternatives per headline and pick the most observational one.
+
+## 2026-05-12 — Stage F.5 — Suggested action = deep-link, no curriculum-task side-effect
+
+- Decision: The ResultsInsight panel's CTA points at `/practice/pacing/start?module=<m>&topic_group=<slug>&count=<n>` or `/mock/start?module=<m>`. No server action creates a `curriculum_task` row when the button is clicked. The replan-on-dashboard-load already injects review tasks from action signals; this stage doesn't duplicate that.
+- Reasoning: Creating a task on click would either (a) duplicate Stage F's replan logic or (b) risk the user changing direction mid-session and ending up with stale tasks pinned to a stale insight. Deep-linking keeps the start-pages as the single mechanism for session creation. The pacing-start and mock-start pages were extended to honor `?module`, `?count`, `?topic_group` query params.
+
+## 2026-05-12 — Stage F.5 — Session Review + History scope: completed sessions, owned by current user
+
+- Decision: `/sessions/[sessionId]` and `/history` only show sessions where `user_id = current_user` AND `session_status IN ('submitted', 'expired')`. In-progress sessions route to a 403-style "Session in progress" page on `/sessions/<id>`. Counsellor visibility is Stage G territory.
+- Reasoning: In-progress sessions would leak partial data and confuse readers (the student could open the review in another tab mid-mock and effectively peek). Abandoned sessions don't have meaningful results to review. Spec §6 (pacing trainer) treats post-submission visibility as the canonical surface; review surface follows that principle.
+
+## 2026-05-12 — Stage F.5 — Diagnostic banner href bug — root cause and fix
+
+- Decision: The dashboard's diagnostic-banner loader at [src/app/dashboard/page.tsx](src/app/dashboard/page.tsx) now selects `diagnosticSubmissions.diagnosticSessionId` (FK to content_session.id) instead of `diagnosticSubmissions.id` (the submission row's UUID). The banner's prop was renamed `submissionId → sessionId` for honesty. The href `/diagnostic/results/${sessionId}` now resolves correctly.
+- Reasoning: The diagnostic results route is keyed on content_session.id; pre-F.5 the banner was passing the submission row id, producing a 404 on every banner click. One-field fix; no schema change.
+
+## 2026-05-12 — Stage F.5 — `single_or_flat_comparison_copy` field on DiagnosticResult
+
+- Decision: `DiagnosticResult` (jsonb in [src/db/schema/diagnostic.ts](src/db/schema/diagnostic.ts)) gains an optional `single_or_flat_comparison_copy?: string` field. The compute function in [src/lib/diagnostic/compute-result.ts](src/lib/diagnostic/compute-result.ts) sets it whenever `strongest_module === weakest_module` — covering both shapes: (a) only one module had data, (b) multiple modules with identical mid-readiness. Renderers fall through to that copy and suppress the strongest/weakest/suggested-focus stanza.
+- Reasoning: Broadened from "single module" to "strongest === weakest" because both shapes produced the same misleading "Strongest: m1, Weakest: m1" output. No migration — `jsonb` accepts the new field, and old rows simply don't have it. The renderers default-render the original stanza when the field is absent.
+
+## 2026-05-12 — Stage F.5 — Dev-fixture banner gate
+
+- Decision: A dev-mode banner ("Demo mode — using placeholder content...") appears on /dashboard and on every result page when `count(content_item WHERE external_id LIKE 'dev_fixture_%') / count(content_item)` over active exam_items is `> 0.5` AND `NODE_ENV !== 'production'`. Implementation in [src/lib/dev-mode/fixture-banner.ts](src/lib/dev-mode/fixture-banner.ts) wrapped in React's `cache()` so multiple mounts on the same page share one query.
+- Reasoning: With the synthetic `dev_fixture_*` dataset loaded (Stage F's demo unblock), the dashboard's readiness ranges and the result-page insights are computed against placeholder content. Without an admission banner the product reads as if it's saying something specific about the student's prep. The banner makes the demo-mode caveat visible. Threshold is strict `>` so exactly 50/50 doesn't trigger (the user can disable by replacing half the dataset with real content). Production paths are hard-gated to never render the banner.
+
+## 2026-05-13 — Stage G.1 — Trainer completion fires `replanForUser`
+
+- Decision: Added `"trainer_complete"` to `ReplanReason` and call `replanForUser(userId, "trainer_complete")` inside `advanceTrainer` immediately after `markTaskCompletedFromSession(sessionId)` when the trainer advances past the last question. Mirrors the existing pattern in `submitMock`. Idempotent; wrapped in try/catch with a non-fatal log.
+- Reasoning: Trainers are the most frequent session type but were the only one whose completion didn't refresh the curriculum queue. The dashboard's "Up next" panel could sit a full dashboard-load behind reality. The original deferral noted "the dashboard would have idempotently no-op'd anyway" — that's true for cost, but the UX gap is real: a student lands on results expecting the next-up to reflect what they just did. Replan is idempotent so the only cost is one extra DB roundtrip on the submit path.
+
+## 2026-05-13 — Stage G.1 — Readiness "ready in N weeks" projection
+
+- Decision: `loadReadinessForUser` now attaches a `projection: ReadinessProjection | null` to each `ReadinessResult`. Computed by `projectReadiness` in `src/lib/readiness/project-readiness.ts`: four 30-day rolling windows (offset by 0/1/2/3 weeks), linear regression over the centerScores, projection capped at 12 weeks. Returns `null` when any window has < 20 samples OR R² < 0.5 OR slope ≤ 0 (in the off_track branch). UI renders qualitative copy only (`"~3 weeks"`, never `"exactly 3 weeks"`). The `<ReadinessCard />` exposes `data-projection-status` for assertion in tests.
+- Reasoning: "Am I on track?" is the single most common student question and the dashboard had no answer. `computeReadiness` is pure-from-actions, so historical readiness is re-derivable without storing snapshots — no schema work needed. The R² + sample-size gates are explicit honesty guards: with 4 noisy weekly points we cannot do real statistical inference, so we suppress the line entirely rather than ship a misleading number. Re-evaluate the heuristic after 100 user-weeks of real data.
+
+## 2026-05-13 — Stage G.1 — Layered LLM cross-session insight provider
+
+- Decision: Added a new layer that runs ALONGSIDE (never replaces) `defaultInsightProvider`. `llmCrossSessionInsight` reads the current session plus the last 4 completed same-context-type sessions, calls Anthropic Claude (`claude-sonnet-4-6` by default), validates the structured JSON response via Zod, and returns a `CrossSessionNarrative` rendered below the templated headline by `<CrossSessionInsight />`. Gated by `ENABLE_LLM_INSIGHTS=true` AND `ANTHROPIC_API_KEY`. Hard 8-second timeout; 100-entry in-memory LRU keyed by `(userId, sessionId)`. Fail-silent: any error/timeout/missing-key/malformed-response → returns `null` and the section is omitted. Hallucination guard: patterns whose `topic` isn't in the input topic set are filtered out before render. Wired into pacing-trainer and mock results pages; intentionally NOT wired into diagnostic results (anonymous + first-session by design — no prior sessions to cross-reference).
+- Reasoning: The templated insight engine emits one of 7 fixed headlines per session — useful but visibly thin once a student has 4+ sessions of history. The pluggable `InsightProvider` interface was added in F.5 specifically for this layer. Layered (not replaced) preserves spec-canonical copy from §F.5 (`git diff --stat src/lib/results/insights.ts == 0` at end-of-stage); flag-gated keeps production cost predictable and CI green without an API key; fail-silent means results pages stay reliable when the API is slow or down.
+
+## 2026-05-11 — Dev/demo — Synthetic `dev_fixture_*` content bank
+
+- Decision: A development-only synthetic question bank (`external_id LIKE 'dev_fixture_%'`) is seeded by `scripts/seed-dev-fixtures.ts` — 280 items total (80 each for m1/m2/phys, 20 each for bio/chem) with per-module distributions of 30/50/20 difficulty, 40/30/30 jee_overlap (full/partial/none), 50/30/20 option-count (4/5/6), and 3 diagnostic anchors per module. Companion `scripts/clear-dev-fixtures.ts` deletes only `dev_fixture_*` rows (preserves ENGAA, test-timer, and any other content). `scripts/verify-dev-fixtures.ts` calls every selector (trainer / mock / diagnostic) and prints distributions.
+- Reasoning: The real-content pool (30 ENGAA items across 3 modules, all unrated for difficulty) is too thin to exercise the selectors and surfaces visibly during demo. Mock selection couldn't fill 27 questions; trainer ran dry after 2 sessions; JEE modulation had no observable surface because nothing was tagged `jee_overlap='none'`. The synthetic dataset is content-irrelevant (placeholder math/physics) but exercises every code path. Must be deleted before any pilot user touches the system — surfaced on the pre-launch checklist below. Idempotent: re-runs skip existing external_ids. Plays nicely with `scripts/seed-diagnostic-anchors.ts` (the script's "first 3 by external_id" rule picks the same items the fixture pre-flags, so re-runs are no-ops).
+
 ---
 
 ## Pre-launch checklist (open items)
@@ -426,3 +525,8 @@ Tracked here for visibility — do not block prototype build but must be resolve
 - [ ] Replace task-`generation_bucket = weekof` with calendar-day rollover if students complain about week-long task persistence.
 - [ ] Trend over last N sessions (§9.2). MVP shows current rolling-30d readiness only.
 - [ ] `CrossCurriculumMapping` table population for the full JEE-to-ESAT overlap mapper (§10.4 post-MVP).
+- [x] ~~Delete all `dev_fixture_*` rows before any pilot user touches the system. Run `pnpm tsx scripts/clear-dev-fixtures.ts`~~ — done 2026-05-26 (Stage H decommission, see decisions log).
+- [ ] Re-add admin gate on `/internal/ui-kit/q` (currently open to all users for spot-check; see TODO comments in the page files).
+- [ ] Extract the three remaining missing PNGs: `q97.png` (nsaa_2016 e13), `q85.png` (nsaa_2019 e07), `q05.png` (nsaa_2023 a05).
+- [ ] Fix `nsaa_2016_s1_d18` CSV: `correct_option_index=4` but the option with `trap_classification='correct'` is at index 1 (importer flags it).
+- [ ] QA-rate the 184 NSAA `qa_pending` rows currently filtered out of selection (raise to `active` per spec §16 once their CSV body issues are reviewed).

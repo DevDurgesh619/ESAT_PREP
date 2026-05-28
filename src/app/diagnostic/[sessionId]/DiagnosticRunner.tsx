@@ -1,15 +1,29 @@
 "use client";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { ArrowRight } from "lucide-react";
 import type { SessionStateDoc } from "@/db/schema/sessions";
 import type { ContentOption } from "@/db/schema/content";
 import { MathMarkdown } from "@/lib/markdown/MathMarkdown";
 import { submitDiagnosticAttempt } from "./actions";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { QuestionImage } from "@/components/question-image";
+import { cn } from "@/lib/utils";
 
 type VersionInfo = {
   questionBody: string;
+  questionImagePath: string | null;
+  optionsTableImagePath: string | null;
   options: ContentOption[];
   targetSeconds: number;
 };
+
+const CONTENT_IMAGE_PREFIX = "/api/content-image/";
+function stripContentImagePrefix(url: string): string {
+  return url.startsWith(CONTENT_IMAGE_PREFIX)
+    ? url.slice(CONTENT_IMAGE_PREFIX.length)
+    : url;
+}
 
 const OPTION_LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"];
 
@@ -52,58 +66,135 @@ export function DiagnosticRunner({
     });
   };
 
+  const isLast = currentIndex === total - 1;
+  const progressPct = ((currentIndex + 1) / total) * 100;
+
   return (
-    <div className="space-y-4">
-      <div className="text-sm">
-        Question <strong data-testid="diagnostic-current-index">{currentIndex + 1}</strong>{" "}
-        of {total}
+    <div className="space-y-5">
+      {/* Progress bar + index */}
+      <div>
+        <div className="flex items-baseline justify-between text-sm">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wide text-text-subtle">
+              Diagnostic
+            </p>
+            <p className="text-text">
+              Question{" "}
+              <span
+                data-testid="diagnostic-current-index"
+                className="font-semibold tabular-nums"
+              >
+                {currentIndex + 1}
+              </span>{" "}
+              of <span className="tabular-nums">{total}</span>
+            </p>
+          </div>
+        </div>
+        <div
+          className="mt-2 h-1 w-full overflow-hidden rounded-full bg-surface-muted"
+          role="progressbar"
+          aria-valuenow={currentIndex + 1}
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-label={`Question ${currentIndex + 1} of ${total}`}
+        >
+          <div
+            className="h-full bg-brand-500 transition-all duration-300"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
       </div>
 
-      <article className="rounded border border-gray-300 bg-white p-4">
-        {v ? (
-          <MathMarkdown source={v.questionBody} />
-        ) : (
-          <p className="text-sm text-gray-500">Loading question…</p>
-        )}
-        <ul className="mt-4 space-y-2">
-          {(v?.options ?? []).map((opt, idx) => (
-            <li key={idx}>
-              <button
-                type="button"
-                onClick={() => setSelected(idx)}
-                disabled={pending}
-                className={`w-full rounded border px-3 py-2 text-left text-sm ${
-                  selected === idx ? "border-blue-600 bg-blue-50" : "border-gray-300 bg-white"
-                }`}
-                data-testid={`diag-option-${idx}`}
-              >
-                <span className="mr-2 font-semibold">{OPTION_LETTERS[idx]}.</span>
-                <MathMarkdown source={opt.body} />
-              </button>
-            </li>
-          ))}
-        </ul>
-      </article>
+      <Card className="gap-0">
+        <article className="px-4 py-5 sm:px-6 sm:py-6">
+          {v ? (
+            <>
+              <div className="text-sm leading-relaxed text-text">
+                <MathMarkdown source={v.questionBody} />
+                {v.questionImagePath ? (
+                  <QuestionImage path={v.questionImagePath} context="question" />
+                ) : null}
+              </div>
+              {v.optionsTableImagePath ? (
+                <div data-testid="options-table-image" className="mt-4">
+                  <p className="mb-1 text-xs font-medium uppercase tracking-wide text-text-subtle">
+                    Options
+                  </p>
+                  <QuestionImage
+                    path={stripContentImagePrefix(v.optionsTableImagePath)}
+                    context="options table"
+                  />
+                </div>
+              ) : null}
+            </>
+          ) : (
+            <p className="text-sm text-text-subtle">Loading question…</p>
+          )}
+          <ol className="mt-5 space-y-2">
+            {(v?.options ?? []).map((opt, idx) => {
+              const isSelected = selected === idx;
+              return (
+                <li key={idx}>
+                  <button
+                    type="button"
+                    onClick={() => setSelected(idx)}
+                    disabled={pending}
+                    data-testid={`diag-option-${idx}`}
+                    className={cn(
+                      "flex w-full items-start gap-2.5 rounded-md border bg-surface px-3 py-3 text-left text-sm transition-colors focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+                      isSelected
+                        ? "border-brand-500 bg-brand-500/10 ring-1 ring-brand-500"
+                        : "border-border hover:border-border-strong",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
+                        isSelected
+                          ? "bg-brand-500 text-background"
+                          : "bg-surface-muted text-text-muted",
+                      )}
+                    >
+                      {OPTION_LETTERS[idx]}
+                    </span>
+                    <span className="flex-1 text-text">
+                      <MathMarkdown source={opt.body} interactiveImages={false} />
+                      {opt.image_path ? (
+                        <QuestionImage
+                          path={opt.image_path}
+                          context={`option ${OPTION_LETTERS[idx]}`}
+                          interactive={false}
+                        />
+                      ) : null}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </article>
+      </Card>
 
-      <div className="flex items-center gap-2">
-        <button
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
           type="button"
+          variant="ghost"
           onClick={() => submit(null)}
           disabled={pending}
-          className="rounded border border-gray-300 px-3 py-1.5 text-sm"
           data-testid="diag-skip"
         >
           Skip
-        </button>
-        <button
+        </Button>
+        <div className="ml-auto" />
+        <Button
           type="button"
           onClick={() => submit(selected)}
           disabled={pending || selected === null}
-          className="rounded bg-black px-4 py-2 text-sm text-white disabled:opacity-50"
           data-testid="diag-next"
         >
-          {currentIndex === total - 1 ? "Finish" : "Next →"}
-        </button>
+          {isLast ? "Finish" : "Next"}
+          {!isLast ? <ArrowRight /> : null}
+        </Button>
       </div>
     </div>
   );

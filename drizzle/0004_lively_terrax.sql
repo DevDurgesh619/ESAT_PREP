@@ -1,0 +1,1 @@
+ALTER TABLE "content_item_version" ADD COLUMN "question_image_path" text;

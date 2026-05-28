@@ -1,40 +1,56 @@
+import { ArrowRight, Check } from "lucide-react";
 import { beginDiagnostic } from "./actions";
 import {
   DIAGNOSTIC_TARGET_TOTAL,
   DIAGNOSTIC_TIME_SECONDS,
 } from "@/lib/diagnostic/select-diagnostic-questions";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 export default function DiagnosticStartPage() {
   const minutes = Math.round(DIAGNOSTIC_TIME_SECONDS / 60);
   return (
-    <div>
-      <h2 className="text-xl font-semibold">Where are you on the ESAT?</h2>
-      <p className="mt-2 text-sm text-gray-700">
-        A {DIAGNOSTIC_TARGET_TOTAL}-question, {minutes}-minute diagnostic.
-        We&rsquo;ll estimate your readiness range across modules with the same
-        timing engine students use in our pacing trainer and full mocks. No
-        signup required to take it. Email at the end so we can send your
-        results.
-      </p>
+    <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6 lg:px-8">
+      <header>
+        <p className="text-xs font-medium uppercase tracking-wide text-text-subtle">
+          Diagnostic
+        </p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-text sm:text-3xl">
+          Where are you on the ESAT?
+        </h1>
+        <p className="mt-2 max-w-prose text-sm text-text-muted">
+          A <span className="tabular-nums">{DIAGNOSTIC_TARGET_TOTAL}</span>-question,{" "}
+          <span className="tabular-nums">{minutes}</span>-minute diagnostic. We’ll
+          estimate your readiness range across modules with the same timing engine
+          students use in our pacing trainer and full mocks. No signup required to
+          take it. Email at the end so we can send your results.
+        </p>
+      </header>
 
-      <ul className="mt-4 space-y-1 text-sm text-gray-700">
-        <li>· You&rsquo;ll see a mix of m1, m2, and one science module.</li>
-        <li>· You can skip questions — we don&rsquo;t penalize blanks.</li>
-        <li>
-          · Your range comes with an explicit confidence label (low / medium /
-          high) so you know how seriously to read it.
-        </li>
-      </ul>
+      <Card className="mt-6 gap-0">
+        <ul className="space-y-2.5 px-4 py-5 text-sm sm:px-6 sm:py-6">
+          {[
+            "You’ll see a mix of m1, m2, and one science module.",
+            "You can skip questions — we don’t penalize blanks.",
+            "Your range comes with an explicit confidence label (low / medium / high) so you know how seriously to read it.",
+          ].map((line) => (
+            <li key={line} className="flex items-start gap-2">
+              <Check
+                className="mt-0.5 size-4 shrink-0 text-brand-400"
+                aria-hidden="true"
+              />
+              <span className="text-text">{line}</span>
+            </li>
+          ))}
+        </ul>
+      </Card>
 
       <form action={beginDiagnostic} className="mt-6">
-        <button
-          type="submit"
-          className="rounded bg-black px-4 py-2 text-white"
-          data-testid="diagnostic-begin"
-        >
+        <Button type="submit" size="lg" data-testid="diagnostic-begin">
           Begin diagnostic
-        </button>
+          <ArrowRight />
+        </Button>
       </form>
-    </div>
+    </main>
   );
 }

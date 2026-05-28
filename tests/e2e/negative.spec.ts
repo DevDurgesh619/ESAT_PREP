@@ -9,21 +9,22 @@ test.afterAll(async () => {
 });
 
 test("signup with an email that already exists shows a friendly error", async ({ page }) => {
-  // First signup
+  // First signup — auto-signin + redirect to /onboarding/courses
   await page.goto("/signup");
   await page.fill('input[name="display_name"]', "First");
   await page.fill('input[name="email"]', EMAIL);
   await page.fill('input[name="password"]', PASSWORD);
-  await page.check('input[name="privacy_policy_accepted"]');
   await page.click('button[type="submit"]');
-  await page.waitForURL("**/verify/pending");
+  await page.waitForURL(/\/onboarding\/courses|\/dashboard/);
 
-  // Second signup with same email
+  // Second signup with same email — clear the session cookie first because
+  // the middleware redirects authed /signup → /dashboard. The friendly
+  // error comes from the email_hash unique-check inside createAccount.
+  await page.context().clearCookies();
   await page.goto("/signup");
   await page.fill('input[name="display_name"]', "Second");
   await page.fill('input[name="email"]', EMAIL);
   await page.fill('input[name="password"]', PASSWORD);
-  await page.check('input[name="privacy_policy_accepted"]');
   await page.click('button[type="submit"]');
 
   await expect(page.locator('[data-testid="form-error"]')).toContainText(
@@ -56,9 +57,20 @@ test("forgot-password for unknown email still returns success (no enumeration)",
   await expect(page.locator("h1")).toHaveText("Check your email");
 });
 
-test("dev_email_outbox throws in production env (sanity)", async () => {
-  // Indirect check: the helper just verifies `latestDevEmailUrl` works in dev
-  // mode and doesn't throw. Production-throw is enforced inside lib/email.ts.
-  const url = await latestDevEmailUrl(EMAIL, "email_verification");
+test("dev_email_outbox stores password-reset rows (manual cohort relay)", async ({ page }) => {
+  // The outbox is the only delivery surface during the cohort phase; the
+  // admin operator reads `/admin/email-outbox` and hand-relays the link.
+  // Signup itself no longer issues a verification email (Stage UI.3
+  // removed verification), so we trigger a reset against the EMAIL that
+  // the duplicate-signup test above created an account for, and confirm
+  // the password_reset row gets written.
+  await page.goto("/forgot-password");
+  await page.fill('input[name="email"]', EMAIL);
+  await page.click('button[type="submit"]');
+  // Wait for the success page so the server action (DB lookup + outbox
+  // insert, padded to a uniform 500ms floor by the rate-limiter) has
+  // committed before we look it up.
+  await expect(page.locator("h1")).toHaveText("Check your email");
+  const url = await latestDevEmailUrl(EMAIL, "password_reset");
   expect(url).toBeTruthy();
 });

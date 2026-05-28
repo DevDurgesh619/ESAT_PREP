@@ -31,15 +31,23 @@ export default async function PacingSessionPage({ params }: Props) {
   if (!version) notFound();
 
   return (
-    <PacingRunner
-      sessionId={sessionId}
-      questionIndex={idx}
-      totalQuestions={sess.state.totalQuestions}
-      module={sess.state.module}
-      targetSeconds={version.targetSeconds}
-      hardStopGraceSeconds={getHardStopGraceSeconds()}
-      questionBody={version.questionBody}
-      options={version.options.map((o) => ({ index: o.index, body: o.body }))}
-    />
+    <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6 lg:px-8">
+      <PacingRunner
+        sessionId={sessionId}
+        questionIndex={idx}
+        totalQuestions={sess.state.totalQuestions}
+        module={sess.state.module}
+        targetSeconds={version.targetSeconds}
+        hardStopGraceSeconds={getHardStopGraceSeconds()}
+        questionBody={version.questionBody}
+        questionImagePath={version.questionImagePath}
+        optionsTableImagePath={version.optionsTableImagePath}
+        options={version.options.map((o) => ({
+          index: o.index,
+          body: o.body,
+          image_path: o.image_path ?? null,
+        }))}
+      />
+    </main>
   );
 }

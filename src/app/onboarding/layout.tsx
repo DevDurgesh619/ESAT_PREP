@@ -13,13 +13,18 @@ export default async function OnboardingLayout({
   if (cu.profile && cu.profile.onboardingCompletedAt) redirect("/dashboard");
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="border-b bg-white">
-        <div className="mx-auto max-w-3xl px-6 py-4">
-          <h1 className="text-lg font-semibold">Onboarding</h1>
+    <div className="min-h-dvh bg-surface-muted">
+      <header className="sticky top-0 z-10 border-b border-border bg-surface/85 backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-3xl items-center px-4 sm:px-6">
+          <p className="text-base font-semibold tracking-tight text-text">
+            ESAT Prep
+            <span className="ml-2 text-text-subtle">· Onboarding</span>
+          </p>
         </div>
       </header>
-      <div className="mx-auto max-w-3xl p-6">{children}</div>
+      <main className="mx-auto max-w-3xl px-4 pb-28 pt-6 sm:px-6 sm:pb-12 sm:pt-8">
+        {children}
+      </main>
     </div>
   );
 }

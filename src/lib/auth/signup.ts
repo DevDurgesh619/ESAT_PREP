@@ -2,8 +2,10 @@
 // concerns. The route's actions.ts is the thin wrapper that parses FormData
 // and turns the result into a redirect or error.
 //
-// Rate-limit seam: a future middleware can wrap this function call without
-// rewriting any of the routing or page code.
+// Stage UI.3 — email verification removed for the prototype. New accounts
+// activate immediately on creation. Privacy-policy acceptance is implicit
+// (recorded server-side with `now()`); restore the explicit checkbox before
+// any real-user launch.
 import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -11,8 +13,6 @@ import { users } from "@/db/schema/users";
 import { hashEmail, normalizeEmail } from "@/lib/email-hash";
 import { encryptEmail } from "@/lib/crypto";
 import { hashPassword, MIN_PASSWORD_LENGTH } from "@/lib/password";
-import { issueToken } from "@/lib/auth-tokens";
-import { sendEmail, buildVerificationEmail } from "@/lib/email";
 
 export const RETENTION_MONTHS = 24;
 
@@ -20,10 +20,6 @@ export const signupInputSchema = z.object({
   email: z.string().email().transform(normalizeEmail),
   password: z.string().min(MIN_PASSWORD_LENGTH),
   display_name: z.string().min(1).max(120),
-  marketing_consent: z.boolean().default(false),
-  privacy_policy_accepted: z
-    .boolean()
-    .refine((v) => v === true, { message: "You must accept the privacy policy" }),
 });
 export type SignupInput = z.infer<typeof signupInputSchema>;
 
@@ -32,14 +28,10 @@ export type SignupResult =
   | { ok: false; reason: "email_taken" };
 
 /**
- * Create a User row, issue an email-verification token, send the verification
- * email. Returns userId on success, "email_taken" if the email_hash already
- * exists in the user table.
+ * Create a User row in `active` status. Returns userId on success,
+ * `email_taken` if the email_hash already exists.
  */
-export async function createAccount(
-  input: SignupInput,
-  baseUrl: string,
-): Promise<SignupResult> {
+export async function createAccount(input: SignupInput): Promise<SignupResult> {
   const emailHash = hashEmail(input.email);
 
   const existing = await db
@@ -65,8 +57,10 @@ export async function createAccount(
       passwordHash,
       displayName: input.display_name,
       role: "student",
-      status: "pending_verification",
-      marketingConsent: input.marketing_consent,
+      status: "active",
+      marketingConsent: false,
+      // Implicit acceptance for the prototype — restore the explicit checkbox
+      // before launch (see decisions log Stage UI.3).
       privacyPolicyAcceptedAt: new Date(),
       dataRetentionDeleteAfter: retentionAt,
     })
@@ -75,9 +69,7 @@ export async function createAccount(
   const userId = row!.id;
 
   // Stage E §4.8 — link any prior anonymous diagnostic submission for this
-  // email_hash. Updates DiagnosticSubmission.user_id and re-points the
-  // associated content_session.user_id off the sentinel onto the real user.
-  // Best-effort: a failure here must not block account creation.
+  // email_hash. Best-effort: a failure here must not block account creation.
   try {
     const { linkDiagnosticToUser } = await import(
       "@/lib/diagnostic/diagnostic-session"
@@ -87,23 +79,5 @@ export async function createAccount(
     console.error("[signup] linkDiagnosticToUser failed", e);
   }
 
-  const { rawToken } = await issueToken(userId, "email_verification");
-  const url = `${baseUrl}/verify/${rawToken}`;
-  await sendEmail(buildVerificationEmail(input.email, url));
-
   return { ok: true, userId };
-}
-
-/**
- * Resend the verification email by issuing a new token (which invalidates
- * any prior unconsumed one). No-op if the user is already active.
- */
-export async function resendVerification(
-  userId: string,
-  toEmail: string,
-  baseUrl: string,
-): Promise<void> {
-  const { rawToken } = await issueToken(userId, "email_verification");
-  const url = `${baseUrl}/verify/${rawToken}`;
-  await sendEmail(buildVerificationEmail(toEmail, url));
 }

@@ -1,5 +1,7 @@
 // Per-row transactional importer. One bad row reports an error and the
 // rest still apply. With --strict, the first error aborts the batch.
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { contentItems, contentItemVersions } from "@/db/schema/content";
@@ -20,12 +22,24 @@ export type RowOutcome =
   | { externalId: string; result: "unchanged"; itemId: string; versionNumber: number }
   | { externalId: string; result: "errored"; error: string };
 
+export type ImageWarning = {
+  externalId: string;
+  filename: string;
+  reason: "missing";
+};
+
 export type ImportSummary = {
   inserted: number;
   updated: number;
   unchanged: number;
   errored: number;
   outcomes: RowOutcome[];
+  /** Stage H — diagram filenames the marker transform expects but couldn't find on disk. */
+  imageWarnings: ImageWarning[];
+  /** Stage H — total diagram filenames the transform produced across all rows. */
+  imagesExpected: number;
+  /** Stage H — count of expected filenames that resolved on disk. */
+  imagesPresent: number;
 };
 
 export type ImportOptions = {
@@ -34,6 +48,15 @@ export type ImportOptions = {
   // admin user (or a designated "system import" user) as the version author.
   // The admin promote script + signup mean an admin user exists by Stage C.
   importerUserId: string;
+  /**
+   * Stage H — when supplied, inline `[DIAGRAM …]` / `[IMAGE]` markers in the
+   * CSV's question_body and option columns are rewritten to markdown images
+   * referencing `/api/content-image/<paperSlug>/<filename>`. The importer
+   * also verifies each expected file exists under `<imagesRoot>/<paperSlug>_images/`
+   * and emits a non-fatal warning when a file is missing.
+   */
+  paperSlug?: string;
+  imagesRoot?: string;
 };
 
 export async function importRows(
@@ -45,13 +68,34 @@ export async function importRows(
   const knownCourseIds = new Set(courseIdRows.map((r) => r.id));
 
   const summary: ImportSummary = {
-    inserted: 0, updated: 0, unchanged: 0, errored: 0, outcomes: [],
+    inserted: 0,
+    updated: 0,
+    unchanged: 0,
+    errored: 0,
+    outcomes: [],
+    imageWarnings: [],
+    imagesExpected: 0,
+    imagesPresent: 0,
   };
+
+  const paperImagesDir =
+    opts.paperSlug && opts.imagesRoot
+      ? path.resolve(opts.imagesRoot, `${opts.paperSlug}_images`)
+      : null;
+
+  // Disk-presence predicate used by the marker transform to pick the right
+  // options-table filename across the three supported conventions.
+  const fileExists = paperImagesDir
+    ? (filename: string) => existsSync(path.resolve(paperImagesDir, filename))
+    : undefined;
 
   for (const row of rows) {
     let candidate: ItemCandidate;
     try {
-      candidate = rowToCandidate(row);
+      candidate = rowToCandidate(row, {
+        paperSlug: opts.paperSlug,
+        fileExists,
+      });
       validateCandidate(candidate, { knownCourseIds });
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
@@ -59,6 +103,25 @@ export async function importRows(
       summary.outcomes.push({ externalId: row.content_item_external_id, result: "errored", error: msg });
       if (opts.strict) return summary;
       continue;
+    }
+
+    // Stage H — file-existence check for any images the marker transform
+    // expects. Missing files don't block import (the alt text remains a
+    // usable fallback), but every miss is reported.
+    if (paperImagesDir && candidate.expectedImages.length > 0) {
+      for (const filename of candidate.expectedImages) {
+        summary.imagesExpected += 1;
+        const onDisk = path.resolve(paperImagesDir, filename);
+        if (existsSync(onDisk)) {
+          summary.imagesPresent += 1;
+        } else {
+          summary.imageWarnings.push({
+            externalId: candidate.externalId,
+            filename,
+            reason: "missing",
+          });
+        }
+      }
     }
 
     try {
@@ -134,6 +197,8 @@ async function applyRow(
           contentItemId: item!.id,
           versionNumber: 1,
           questionBody: c.questionBody,
+          questionImagePath: c.questionImagePath,
+          optionsTableImagePath: c.optionsTableImagePath,
           options: c.options,
           correctOptionIndex: c.correctOptionIndex,
           explanationFast: c.explanationFast,
@@ -224,6 +289,8 @@ async function applyRow(
         contentItemId: item.id,
         versionNumber: nextNumber,
         questionBody: c.questionBody,
+        questionImagePath: c.questionImagePath,
+        optionsTableImagePath: c.optionsTableImagePath,
         options: c.options,
         correctOptionIndex: c.correctOptionIndex,
         explanationFast: c.explanationFast,

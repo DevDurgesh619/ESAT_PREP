@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { signOut } from "@/auth";
 import { eq, sql } from "drizzle-orm";
+import { ArrowRight } from "lucide-react";
 import { db } from "@/db";
 import { requireUser } from "@/lib/session";
 import { diagnosticSubmissions } from "@/db/schema/diagnostic";
@@ -14,6 +14,11 @@ import { ReadinessSection } from "./ReadinessSection";
 import { DiagnosticBanner } from "./DiagnosticBanner";
 import { TaskQueue, type DashboardTask } from "./TaskQueue";
 import { JeeFocusPanel } from "./JeeFocusPanel";
+import { TopicInsightsSection } from "./TopicInsightsSection";
+import { loadTopicInsightsForUser } from "@/lib/insights/topic-insights";
+import { DevFixtureBanner } from "../DevFixtureBanner";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 const DIAGNOSTIC_BANNER_WINDOW_DAYS = 14;
 
@@ -32,102 +37,152 @@ export default async function DashboardPage() {
   // Lazy replan — idempotent. Runs on every dashboard load.
   await replanForUser(userId, "dashboard_load");
 
-  const [readiness, diagBanner, queuedTasks, focusTopics] = await Promise.all([
-    loadReadinessForUser(userId),
-    loadDiagnosticBanner(userId),
-    loadDashboardTasks(userId),
-    showJeeBadges
-      ? loadFocusTopicsForUserWrapped(userId, targetModules)
-      : Promise.resolve([]),
-  ]);
+  const [readiness, diagBanner, queuedTasks, focusTopics, topicInsights] =
+    await Promise.all([
+      loadReadinessForUser(userId),
+      loadDiagnosticBanner(userId),
+      loadDashboardTasks(userId),
+      showJeeBadges
+        ? loadFocusTopicsForUserWrapped(userId, targetModules)
+        : Promise.resolve([]),
+      loadTopicInsightsForUser(userId),
+    ]);
+
+  const firstName = cu.user.displayName?.split(" ")[0] ?? "there";
+  // dashboard-target-modules testid renders the canonical enum codes
+  // (m1, m2, bio, chem, phys). The Playwright happy-path asserts these
+  // verbatim; friendlier labels are reserved for readiness cards.
+  const targetModuleCodes = targetModules.join(", ");
 
   return (
-    <main className="mx-auto max-w-3xl p-8">
-      <h1 className="text-2xl font-semibold">Welcome, {cu.user.displayName}</h1>
-      <p className="mt-2 text-sm text-gray-600">
-        Module-level readiness with explicit confidence framing.
-        Range-based — never a point estimate.
-      </p>
+    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+      <DevFixtureBanner />
 
-      {diagBanner && (
-        <div className="mt-4">
+      <header className="relative mt-2 overflow-hidden rounded-xl border border-border bg-surface px-5 py-5 shadow-sm sm:px-6 sm:py-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-brand-500"
+        />
+        <p className="text-xs font-medium uppercase tracking-wide text-brand-300">
+          Dashboard
+        </p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-text sm:text-3xl">
+          Welcome back, {firstName}.
+        </h1>
+        <p className="mt-1.5 max-w-2xl text-sm text-text-muted">
+          Range-based readiness with explicit confidence framing — never a point estimate.
+        </p>
+      </header>
+
+      {diagBanner ? (
+        <div className="mt-6">
           <DiagnosticBanner
-            submissionId={diagBanner.id}
+            sessionId={diagBanner.sessionId}
             submittedAt={diagBanner.submittedAt}
             result={diagBanner.resultSummary}
           />
         </div>
-      )}
+      ) : null}
 
-      <div className="mt-6">
-        <ReadinessSection readiness={readiness} />
-      </div>
-
-      {showJeeBadges && (
-        <div className="mt-6">
-          <JeeFocusPanel topics={focusTopics} />
+      <section aria-labelledby="readiness-heading" className="mt-8">
+        <div className="mb-3 flex items-baseline justify-between">
+          <h2 id="readiness-heading" className="text-lg font-semibold text-text">
+            Readiness
+          </h2>
         </div>
-      )}
+        <ReadinessSection readiness={readiness} />
+      </section>
 
-      <div className="mt-6">
+      <section aria-labelledby="topic-insights-heading" className="mt-8">
+        <h2 id="topic-insights-heading" className="sr-only">
+          Topic insights
+        </h2>
+        <TopicInsightsSection summary={topicInsights} />
+      </section>
+
+      {showJeeBadges ? (
+        <section aria-labelledby="jee-heading" className="mt-8">
+          <h2 id="jee-heading" className="sr-only">
+            JEE focus areas
+          </h2>
+          <JeeFocusPanel topics={focusTopics} />
+        </section>
+      ) : null}
+
+      <section aria-labelledby="today-heading" className="mt-8">
+        <div className="mb-3 flex items-baseline justify-between">
+          <h2 id="today-heading" className="text-lg font-semibold text-text">
+            Today
+          </h2>
+        </div>
         <TaskQueue tasks={queuedTasks} showJeeBadges={showJeeBadges} />
-      </div>
+      </section>
 
-      <div className="mt-6 rounded border border-gray-300 bg-white p-4 text-sm">
-        <p>
-          <strong>Target modules:</strong>{" "}
-          <span data-testid="dashboard-target-modules">
-            {targetModules.join(", ") || "—"}
-          </span>
-        </p>
-        <p>
-          <strong>Target sitting:</strong> {cu.profile.targetSitting}
-        </p>
-        <p>
-          <strong>Weekly hours:</strong> {cu.profile.weeklyHoursAvailable}
-        </p>
-      </div>
-
-      <div className="mt-6 flex gap-3">
-        <Link
-          href="/practice/pacing/start"
-          className="rounded border border-gray-300 px-3 py-1 text-sm"
-          data-testid="dashboard-pacing-link"
-        >
-          Pacing trainer
-        </Link>
-        <Link
-          href="/mock/start"
-          className="rounded border border-gray-300 px-3 py-1 text-sm"
-          data-testid="dashboard-mock-link"
-        >
-          Start a mock
-        </Link>
-      </div>
-
-      <form
-        action={async () => {
-          "use server";
-          await signOut({ redirectTo: "/signin" });
-        }}
-        className="mt-6"
-      >
-        <button type="submit" className="rounded border border-gray-300 px-3 py-1 text-sm">
-          Sign out
-        </button>
-      </form>
+      <section className="mt-8 grid gap-4 sm:grid-cols-[1fr_auto]">
+        <Card className="gap-0">
+          <div className="px-4 py-4 sm:px-6 sm:py-5">
+            <h3 className="text-sm font-semibold text-text">Your plan</h3>
+            <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
+              <div>
+                <dt className="text-xs uppercase tracking-wide text-text-subtle">
+                  Modules
+                </dt>
+                <dd
+                  data-testid="dashboard-target-modules"
+                  className="mt-0.5 font-medium text-text"
+                >
+                  {targetModuleCodes || "—"}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs uppercase tracking-wide text-text-subtle">
+                  Sitting
+                </dt>
+                <dd className="mt-0.5 font-medium text-text">
+                  {cu.profile.targetSitting}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs uppercase tracking-wide text-text-subtle">
+                  Hours / week
+                </dt>
+                <dd className="mt-0.5 font-medium text-text tabular-nums">
+                  {cu.profile.weeklyHoursAvailable}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </Card>
+        <div className="flex flex-row gap-2 sm:flex-col">
+          <Button asChild variant="outline" className="flex-1 sm:flex-initial">
+            <Link href="/practice/pacing/start" data-testid="dashboard-pacing-link">
+              Pacing trainer
+              <ArrowRight />
+            </Link>
+          </Button>
+          <Button asChild className="flex-1 sm:flex-initial">
+            <Link href="/mock/start" data-testid="dashboard-mock-link">
+              Start a mock
+              <ArrowRight />
+            </Link>
+          </Button>
+        </div>
+      </section>
     </main>
   );
 }
 
 async function loadDiagnosticBanner(userId: string): Promise<{
-  id: string;
+  sessionId: string;
   submittedAt: Date;
   resultSummary: DiagnosticResult;
 } | null> {
+  // Stage F.5: select diagnosticSessionId (FK → content_session.id) — the
+  // diagnostic-results route at /diagnostic/results/[sessionId] is keyed on
+  // content_session.id, not diagnostic_submission.id.
   const rows = await db
     .select({
-      id: diagnosticSubmissions.id,
+      sessionId: diagnosticSubmissions.diagnosticSessionId,
       submittedAt: diagnosticSubmissions.submittedAt,
       resultSummary: diagnosticSubmissions.resultSummary,
     })
@@ -137,18 +192,16 @@ async function loadDiagnosticBanner(userId: string): Promise<{
     .limit(1);
   const row = rows[0];
   if (!row) return null;
-  const daysAgo =
-    (Date.now() - row.submittedAt.getTime()) / (24 * 60 * 60 * 1000);
+  const daysAgo = (Date.now() - row.submittedAt.getTime()) / (24 * 60 * 60 * 1000);
   if (daysAgo > DIAGNOSTIC_BANNER_WINDOW_DAYS) return null;
   return {
-    id: row.id,
+    sessionId: row.sessionId,
     submittedAt: row.submittedAt,
     resultSummary: row.resultSummary as DiagnosticResult,
   };
 }
 
 async function loadDashboardTasks(userId: string): Promise<DashboardTask[]> {
-  // Top 5 unblocked pending tasks ordered by priority desc.
   const rows = await db.execute(sql`
     WITH my_tasks AS (
       SELECT *
@@ -197,7 +250,6 @@ async function loadDashboardTasks(userId: string): Promise<DashboardTask[]> {
 }
 
 async function loadFocusTopicsForUserWrapped(userId: string, targetModules: Module[]) {
-  // Reuse readiness so the focus-topic query can scope to below-target modules.
   const readiness = await loadReadinessForUser(userId);
   return await loadFocusTopicsForUser({
     userId,
@@ -205,3 +257,4 @@ async function loadFocusTopicsForUserWrapped(userId: string, targetModules: Modu
     readiness,
   });
 }
+

@@ -22,6 +22,7 @@
 import type { Module } from "@/db/enums";
 import { DIFFICULTY_WEIGHTS, type DifficultyBand } from "./weights";
 import { rawToCenter } from "./calibration";
+import type { ReadinessProjection } from "./project-readiness";
 
 export type ReadinessInput = {
   module: Module;
@@ -36,6 +37,9 @@ export type ReadinessResult = {
   centerScore: number | null;
   range: { low: number; high: number } | null;
   confidence: "low" | "medium" | "high" | null;
+  // Stage G.1 — optional forward projection. Populated by loadReadinessForUser
+  // when enough action history exists; consumers must tolerate null/undefined.
+  projection?: ReadinessProjection | null;
 };
 
 function valueFor(cls: string): number {

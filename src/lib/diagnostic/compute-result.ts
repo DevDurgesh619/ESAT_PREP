@@ -12,9 +12,20 @@
 // Range framing (spec §9): every per-module display is center ± diagnostic
 // band with an explicit confidence label and sample-size N rendered in
 // the result page.
-import type { DiagnosticResult } from "@/db/schema/diagnostic";
+import type {
+  DiagnosticResult,
+  DiagnosticTopicBreakdown,
+} from "@/db/schema/diagnostic";
 import { DIFFICULTY_WEIGHTS } from "@/lib/readiness/weights";
 import { rawToCenter } from "@/lib/readiness/calibration";
+
+const MODULE_LABEL: Record<string, string> = {
+  m1: "Maths 1",
+  m2: "Maths 2",
+  bio: "Biology",
+  chem: "Chemistry",
+  phys: "Physics",
+};
 
 export type ResultActionInput = {
   module: string;
@@ -24,6 +35,12 @@ export type ResultActionInput = {
   targetSeconds: number;
   primaryTopicLevel1Slug: string | null;
   primaryTopicLevel1Name: string | null;
+  // Leaf topic (lowest level on the topic taxonomy). Used to compute
+  // topic_breakdown so the result page can show, e.g., "phys.mechanics.kinematics
+  // — 1/3 correct". Optional for legacy callers that only pass level-1 info.
+  primaryTopicId?: string | null;
+  primaryTopicSlug?: string | null;
+  primaryTopicName?: string | null;
 };
 
 function isCorrect(cls: string): boolean {
@@ -129,6 +146,74 @@ export function computeDiagnosticResult(
   const pacing: DiagnosticResult["pacing_summary"] =
     median < 0.8 ? "comfortable" : median <= 1.0 ? "tight" : "over_target";
 
+  // Stage F.5: flat-comparison guard. When strongest === weakest, the
+  // strongest/weakest stanza is misleading — emit explanatory copy and let
+  // the renderers suppress that stanza.
+  let single_or_flat_comparison_copy: string | undefined;
+  if (modules.length === 1) {
+    const only = modules[0]!;
+    single_or_flat_comparison_copy =
+      `Your diagnostic covered ${MODULE_LABEL[only] ?? only} only. ` +
+      `Take a pacing trainer session in another module to enable cross-module comparison.`;
+  } else if (modules.length >= 2 && strongest === weakest) {
+    // Multiple modules; all mid-readiness values equal.
+    single_or_flat_comparison_copy =
+      "Your performance was even across modules — no clear strength or weakness yet. " +
+      "Take more sessions in each module to build a meaningful comparison.";
+  }
+
+  // Topic-level breakdown: aggregate by primary topic (leaf). Skips actions
+  // with no leaf-topic info — legacy callers that only pass level-1 fields
+  // will produce an empty breakdown.
+  const topicAgg = new Map<
+    string,
+    {
+      slug: string;
+      name: string;
+      module: string;
+      attempted: number;
+      correct: number;
+      wrong: number;
+      abandoned: number;
+    }
+  >();
+  for (const a of actions) {
+    if (!a.primaryTopicId || !a.primaryTopicSlug || !a.primaryTopicName) continue;
+    let row = topicAgg.get(a.primaryTopicId);
+    if (!row) {
+      row = {
+        slug: a.primaryTopicSlug,
+        name: a.primaryTopicName,
+        module: a.module,
+        attempted: 0,
+        correct: 0,
+        wrong: 0,
+        abandoned: 0,
+      };
+      topicAgg.set(a.primaryTopicId, row);
+    }
+    row.attempted += 1;
+    const cls = a.outcomeClassification;
+    if (cls === "correct_fast" || cls === "correct_slow") row.correct += 1;
+    else if (cls === "wrong_fast" || cls === "wrong_slow") row.wrong += 1;
+    else row.abandoned += 1;
+  }
+  const topicBreakdown: DiagnosticTopicBreakdown[] = Array.from(
+    topicAgg.entries(),
+  )
+    .map(([topicId, r]) => ({
+      topicId,
+      slug: r.slug,
+      name: r.name,
+      module: r.module,
+      attempted: r.attempted,
+      correct: r.correct,
+      wrong: r.wrong,
+      abandoned: r.abandoned,
+      accuracy: r.attempted === 0 ? 0 : r.correct / r.attempted,
+    }))
+    .sort((a, b) => a.accuracy - b.accuracy || b.attempted - a.attempted);
+
   return {
     modules_assessed: modules,
     per_module_estimated_range: perModuleRange,
@@ -137,6 +222,10 @@ export function computeDiagnosticResult(
     strongest_module: strongest,
     recommended_focus_topics: focusTopics,
     pacing_summary: pacing,
+    ...(single_or_flat_comparison_copy
+      ? { single_or_flat_comparison_copy }
+      : {}),
+    ...(topicBreakdown.length > 0 ? { topic_breakdown: topicBreakdown } : {}),
   };
 }
 

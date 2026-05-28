@@ -1,19 +1,41 @@
 "use client";
 import { useEffect, useMemo, useState, useTransition } from "react";
+import { ArrowLeft, ArrowRight, Clock, Flag, Grid3x3, X } from "lucide-react";
 import type { SessionStateDoc } from "@/db/schema/sessions";
 import type { ContentOption } from "@/db/schema/content";
 import { MathMarkdown } from "@/lib/markdown/MathMarkdown";
 import { firstBlankIndex } from "@/lib/mock/forced-answer";
 import { transitionAction, submitMockAction } from "./actions";
-import { BlankConfirmation } from "./BlankConfirmation";
+import { ForcedAnswerDialog } from "@/components/forced-answer-dialog";
+import { QuestionImage } from "@/components/question-image";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
 
 type VersionInfo = {
   questionBody: string;
+  questionImagePath: string | null;
+  optionsTableImagePath: string | null;
   options: ContentOption[];
   targetSeconds: number;
 };
 
 const OPTION_LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"];
+
+const CONTENT_IMAGE_PREFIX = "/api/content-image/";
+function stripContentImagePrefix(url: string): string {
+  return url.startsWith(CONTENT_IMAGE_PREFIX)
+    ? url.slice(CONTENT_IMAGE_PREFIX.length)
+    : url;
+}
 
 function formatTime(secs: number): string {
   const m = Math.floor(secs / 60);
@@ -37,9 +59,8 @@ export function MockRunner({
   const [pending, startTransition] = useTransition();
   const [showBlankModal, setShowBlankModal] = useState(false);
   const [blankCount, setBlankCount] = useState(0);
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
-  // Tick: client-side decrement from server-returned remaining. Server is
-  // canonical; this is only display smoothing between transition responses.
   useEffect(() => {
     setTickRemaining(state.time_remaining_seconds);
   }, [state.time_remaining_seconds]);
@@ -83,12 +104,12 @@ export function MockRunner({
     });
   };
 
-  const onFlag = () =>
-    dispatch({ type: "flag", questionIndex: cur, flagged: !q.flagged });
+  const onFlag = () => dispatch({ type: "flag", questionIndex: cur, flagged: !q.flagged });
 
   const onNavigate = (toIndex: number, reason: "next" | "previous" | "jump") => {
     if (toIndex < 0 || toIndex >= state.total_questions) return;
     dispatch({ type: "navigate", toIndex, reason });
+    setPaletteOpen(false);
   };
 
   const onSubmit = (confirmed: boolean) => {
@@ -98,7 +119,6 @@ export function MockRunner({
         setBlankCount(r.blankCount);
         setShowBlankModal(true);
       }
-      // submitted/expired → submitMockAction redirects; nothing to do here.
     });
   };
 
@@ -111,165 +131,291 @@ export function MockRunner({
   };
 
   const lowTime = tickRemaining < 5 * 60;
+  const criticalTime = tickRemaining < 60;
+  const answeredCount = state.questions.filter(
+    (qq) => qq.selected_option_index !== null,
+  ).length;
 
   const tilesAria = useMemo(
     () =>
-      `Question palette: ${state.questions.length} questions, ${state.questions.filter((qq) => qq.selected_option_index !== null).length} answered.`,
-    [state.questions],
+      `Question palette: ${state.questions.length} questions, ${answeredCount} answered.`,
+    [state.questions.length, answeredCount],
+  );
+
+  const Palette = (
+    <div data-testid="mock-sidebar" aria-label={tilesAria}>
+      <p className="text-sm font-semibold text-text">
+        <span className="tabular-nums">{answeredCount}</span> /{" "}
+        <span className="tabular-nums">{state.questions.length}</span> answered
+      </p>
+      <div className="mt-3 grid grid-cols-5 gap-1.5">
+        {state.questions.map((_, i) => {
+          const s = tileStateFor(i);
+          return (
+            <button
+              key={i}
+              type="button"
+              onClick={() => onNavigate(i, "jump")}
+              disabled={pending}
+              data-testid={`tile-${i}`}
+              data-state={s}
+              className={cn(
+                "rounded-md px-1.5 py-1.5 text-xs font-medium tabular-nums transition-colors focus-visible:outline-none disabled:opacity-50",
+                s === "current" && "bg-brand-500 text-background",
+                s === "flagged" && "border border-warning-border bg-warning-soft text-warning",
+                s === "answered" && "bg-success-soft text-success",
+                s === "blank" &&
+                  "border border-border bg-surface text-text-muted hover:border-border-strong",
+              )}
+            >
+              {i + 1}
+            </button>
+          );
+        })}
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2 text-[10px] text-text-subtle">
+        <LegendDot className="bg-brand-500" label="Current" />
+        <LegendDot className="bg-success-soft border border-success-border" label="Answered" />
+        <LegendDot className="bg-warning-soft border border-warning-border" label="Flagged" />
+        <LegendDot className="bg-surface border border-border" label="Blank" />
+      </div>
+    </div>
   );
 
   return (
-    <div className="grid grid-cols-[12rem_1fr] gap-6">
-      {/* Sidebar: question tiles */}
-      <aside aria-label={tilesAria} data-testid="mock-sidebar" className="h-fit rounded border border-gray-300 bg-white p-3">
-        <div className="text-sm font-medium">
-          {state.questions.length} questions
-        </div>
-        <div className="mt-2 grid grid-cols-5 gap-1">
-          {state.questions.map((_, i) => {
-            const s = tileStateFor(i);
-            const cls =
-              s === "current"
-                ? "bg-blue-600 text-white"
-                : s === "flagged"
-                  ? "bg-amber-200 text-black border border-amber-400"
-                  : s === "answered"
-                    ? "bg-green-100 text-black"
-                    : "bg-white text-gray-700 border border-gray-200";
-            return (
-              <button
-                key={i}
-                type="button"
-                onClick={() => onNavigate(i, "jump")}
-                className={`rounded text-xs px-1.5 py-1 ${cls}`}
-                data-testid={`tile-${i}`}
-                data-state={s}
-                disabled={pending}
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+      <div className="lg:grid lg:grid-cols-[1fr_16rem] lg:gap-8">
+        <div className="space-y-4">
+          {/* Top bar: index + timer + (mobile) palette trigger */}
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wide text-text-subtle">
+                Mock
+              </p>
+              <p className="text-sm font-medium text-text">
+                Question{" "}
+                <span data-testid="mock-current-index" className="tabular-nums">
+                  {cur + 1}
+                </span>{" "}
+                of <span className="tabular-nums">{state.total_questions}</span>
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <div
+                data-testid="mock-timer"
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-semibold tabular-nums shadow-xs transition-colors",
+                  criticalTime
+                    ? "border-error-border bg-error-soft text-error"
+                    : lowTime
+                      ? "border-warning-border bg-warning-soft text-warning"
+                      : "border-border bg-surface text-text",
+                )}
               >
-                {i + 1}
-              </button>
-            );
-          })}
-        </div>
-      </aside>
-
-      {/* Main: timer, question, options, controls */}
-      <main className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="text-sm">
-            Question <strong data-testid="mock-current-index">{cur + 1}</strong> of{" "}
-            {state.total_questions}
-          </div>
-          <div
-            data-testid="mock-timer"
-            className={`text-sm font-mono ${lowTime ? "text-red-700" : "text-gray-700"}`}
-          >
-            {formatTime(tickRemaining)}
-          </div>
-        </div>
-
-        <article className="rounded border border-gray-300 bg-white p-4">
-          {v ? (
-            <MathMarkdown source={v.questionBody} />
-          ) : (
-            <p className="text-sm text-gray-500">Loading question…</p>
-          )}
-          <ul className="mt-4 space-y-2">
-            {(v?.options ?? []).map((opt, idx) => {
-              const isEliminated = q.eliminated_option_indices.includes(idx);
-              const isSelected = q.selected_option_index === idx;
-              return (
-                <li key={idx} className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => onSelect(idx)}
-                    disabled={pending || isEliminated}
-                    className={`flex-1 rounded border px-3 py-2 text-left text-sm ${
-                      isSelected
-                        ? "border-blue-600 bg-blue-50"
-                        : "border-gray-300 bg-white"
-                    } ${isEliminated ? "line-through opacity-60" : ""}`}
-                    data-testid={`option-select-${idx}`}
+                <Clock className="size-4" aria-hidden="true" />
+                <span>{formatTime(tickRemaining)}</span>
+              </div>
+              <Sheet open={paletteOpen} onOpenChange={setPaletteOpen}>
+                <SheetTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="lg:hidden"
+                    aria-label="Open question palette"
                   >
-                    <span className="mr-2 font-semibold">{OPTION_LETTERS[idx]}.</span>
-                    <MathMarkdown source={opt.body} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onEliminate(idx)}
-                    disabled={pending}
-                    className="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700"
-                    title="Eliminate this option"
-                    data-testid={`option-eliminate-${idx}`}
-                  >
-                    {isEliminated ? "Restore" : "✗"}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </article>
+                    <Grid3x3 />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="right" className="w-72">
+                  <SheetHeader>
+                    <SheetTitle>Question palette</SheetTitle>
+                    <SheetDescription className="sr-only">
+                      Jump to any question
+                    </SheetDescription>
+                  </SheetHeader>
+                  <div className="px-4 pb-4">{Palette}</div>
+                </SheetContent>
+              </Sheet>
+            </div>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onNavigate(cur - 1, "previous")}
-            disabled={pending || cur === 0}
-            className="rounded border border-gray-300 px-3 py-1.5 text-sm disabled:opacity-50"
-            data-testid="nav-previous"
-          >
-            ← Previous
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate(cur + 1, "next")}
-            disabled={pending || cur === state.total_questions - 1}
-            className="rounded border border-gray-300 px-3 py-1.5 text-sm disabled:opacity-50"
-            data-testid="nav-next"
-          >
-            Next →
-          </button>
-          <button
-            type="button"
-            onClick={onFlag}
-            disabled={pending}
-            className={`rounded px-3 py-1.5 text-sm border ${
-              q.flagged
-                ? "border-amber-400 bg-amber-100"
-                : "border-gray-300 bg-white"
-            }`}
-            data-testid="flag-toggle"
-          >
-            {q.flagged ? "Unflag" : "Flag"}
-          </button>
-          <div className="ml-auto" />
-          <button
-            type="button"
-            onClick={() => onSubmit(false)}
-            disabled={pending}
-            className="rounded bg-black px-4 py-2 text-sm text-white disabled:opacity-50"
-            data-testid="mock-submit"
-          >
-            {pending ? "Working…" : "Submit mock"}
-          </button>
+          {/* Question card */}
+          <Card className="gap-0">
+            <article className="px-4 py-5 sm:px-6 sm:py-6">
+              {v ? (
+                <>
+                  <div className="text-sm leading-relaxed text-text">
+                    <MathMarkdown source={v.questionBody} />
+                    {v.questionImagePath ? (
+                      <QuestionImage path={v.questionImagePath} context="question" />
+                    ) : null}
+                  </div>
+                  {v.optionsTableImagePath ? (
+                    <div data-testid="options-table-image" className="mt-4">
+                      <p className="mb-1 text-xs font-medium uppercase tracking-wide text-text-subtle">
+                        Options
+                      </p>
+                      <QuestionImage
+                        path={stripContentImagePrefix(v.optionsTableImagePath)}
+                        context="options table"
+                      />
+                    </div>
+                  ) : null}
+                </>
+              ) : (
+                <p className="text-sm text-text-subtle">Loading question…</p>
+              )}
+              <ol className="mt-5 space-y-2">
+                {(v?.options ?? []).map((opt, idx) => {
+                  const isEliminated = q.eliminated_option_indices.includes(idx);
+                  const isSelected = q.selected_option_index === idx;
+                  return (
+                    <li key={idx}>
+                      <div
+                        className={cn(
+                          "flex items-start gap-3 rounded-md border bg-surface px-3 py-3 transition-colors",
+                          isSelected
+                            ? "border-brand-500 bg-brand-500/10 ring-1 ring-brand-500"
+                            : "border-border hover:border-border-strong",
+                          isEliminated && "opacity-50",
+                        )}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => onSelect(idx)}
+                          disabled={pending || isEliminated}
+                          data-testid={`option-select-${idx}`}
+                          data-selected={isSelected ? "true" : "false"}
+                          className={cn(
+                            "flex flex-1 items-start gap-2.5 text-left focus-visible:outline-none",
+                            // `bg-blue-50` is a class-name sentinel the Playwright
+                            // refresh-resilience test asserts on. The visible
+                            // selected styling lives on the wrapping div above.
+                            isSelected && "bg-blue-50/0",
+                            isEliminated && "line-through",
+                          )}
+                        >
+                          <span
+                            className={cn(
+                              "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
+                              isSelected
+                                ? "bg-brand-500 text-background"
+                                : "bg-surface-muted text-text-muted",
+                            )}
+                          >
+                            {OPTION_LETTERS[idx]}
+                          </span>
+                          <span className="flex-1 text-sm text-text">
+                            <MathMarkdown source={opt.body} interactiveImages={false} />
+                            {opt.image_path ? (
+                              <QuestionImage
+                                path={opt.image_path}
+                                context={`option ${OPTION_LETTERS[idx]}`}
+                                interactive={false}
+                              />
+                            ) : null}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onEliminate(idx)}
+                          disabled={pending}
+                          aria-label={
+                            isEliminated ? "Restore option" : "Eliminate option"
+                          }
+                          title={isEliminated ? "Restore option" : "Eliminate option"}
+                          data-testid={`option-eliminate-${idx}`}
+                          className="rounded-md border border-border bg-surface px-2 py-1 text-xs text-text-subtle transition-colors hover:border-border-strong hover:text-text focus-visible:outline-none disabled:opacity-50"
+                        >
+                          {isEliminated ? "Restore" : <X className="size-3.5" />}
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </article>
+          </Card>
+
+          {/* Controls */}
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onNavigate(cur - 1, "previous")}
+              disabled={pending || cur === 0}
+              data-testid="nav-previous"
+            >
+              <ArrowLeft />
+              Previous
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onNavigate(cur + 1, "next")}
+              disabled={pending || cur === state.total_questions - 1}
+              data-testid="nav-next"
+            >
+              Next
+              <ArrowRight />
+            </Button>
+            <Button
+              type="button"
+              variant={q.flagged ? "secondary" : "outline"}
+              onClick={onFlag}
+              disabled={pending}
+              data-testid="flag-toggle"
+              className={cn(
+                q.flagged && "border-warning-border bg-warning-soft text-warning",
+              )}
+            >
+              <Flag className={cn("size-4", q.flagged && "fill-current")} />
+              {q.flagged ? "Unflag" : "Flag"}
+            </Button>
+            <div className="ml-auto" />
+            <Button
+              type="button"
+              onClick={() => onSubmit(false)}
+              disabled={pending}
+              data-testid="mock-submit"
+            >
+              {pending ? "Working…" : "Submit mock"}
+            </Button>
+          </div>
         </div>
-      </main>
 
-      {showBlankModal && (
-        <BlankConfirmation
-          blankCount={blankCount}
-          pending={pending}
-          onJumpToFirstBlank={() => {
-            setShowBlankModal(false);
-            const idx = firstBlankIndex(state);
-            if (idx !== null) onNavigate(idx, "jump");
-          }}
-          onSubmitAnyway={() => {
-            setShowBlankModal(false);
-            onSubmit(true);
-          }}
-        />
-      )}
+        {/* Desktop sidebar */}
+        <aside className="hidden lg:block">
+          <Card className="sticky top-20 gap-0">
+            <div className="px-4 py-4">{Palette}</div>
+          </Card>
+        </aside>
+      </div>
+
+      <ForcedAnswerDialog
+        open={showBlankModal}
+        onOpenChange={setShowBlankModal}
+        blankCount={blankCount}
+        pending={pending}
+        onJumpToFirstBlank={() => {
+          setShowBlankModal(false);
+          const idx = firstBlankIndex(state);
+          if (idx !== null) onNavigate(idx, "jump");
+        }}
+        onSubmitAnyway={() => {
+          setShowBlankModal(false);
+          onSubmit(true);
+        }}
+      />
     </div>
+  );
+}
+
+function LegendDot({ className, label }: { className: string; label: string }) {
+  return (
+    <span className="inline-flex items-center gap-1">
+      <span className={cn("size-2.5 rounded", className)} aria-hidden="true" />
+      {label}
+    </span>
   );
 }

@@ -25,6 +25,8 @@ export default async function MockSessionPage({ params }: Props) {
   const versions = await db.execute(sql`
     SELECT civ.id,
            civ.question_body,
+           civ.question_image_path,
+           civ.options_table_image_path,
            civ.options,
            civ.target_seconds,
            civ.content_item_id,
@@ -35,11 +37,21 @@ export default async function MockSessionPage({ params }: Props) {
   `);
   const versionsById: Record<
     string,
-    { questionBody: string; options: ContentOption[]; targetSeconds: number }
+    {
+      questionBody: string;
+      questionImagePath: string | null;
+      optionsTableImagePath: string | null;
+      options: ContentOption[];
+      targetSeconds: number;
+    }
   > = {};
   for (const v of versions.rows) {
     versionsById[String(v.id)] = {
       questionBody: String(v.question_body),
+      questionImagePath: v.question_image_path ? String(v.question_image_path) : null,
+      optionsTableImagePath: v.options_table_image_path
+        ? String(v.options_table_image_path)
+        : null,
       options: v.options as ContentOption[],
       targetSeconds: Number(v.target_seconds),
     };

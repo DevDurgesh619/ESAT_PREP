@@ -1,20 +1,25 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { MODULE_LABELS } from "@/components/modules";
 import type { DiagnosticResult } from "@/db/schema/diagnostic";
 
-const MODULE_LABEL: Record<string, string> = {
-  m1: "Maths 1",
-  m2: "Maths 2",
-  bio: "Biology",
-  chem: "Chemistry",
-  phys: "Physics",
-};
+function relativeDays(submittedAt: Date): string {
+  const daysAgo = Math.max(
+    0,
+    Math.floor((Date.now() - submittedAt.getTime()) / (24 * 60 * 60 * 1000)),
+  );
+  if (daysAgo === 0) return "today";
+  return `${daysAgo} day${daysAgo === 1 ? "" : "s"} ago`;
+}
 
 export function DiagnosticBanner({
-  submissionId,
+  sessionId,
   submittedAt,
   result,
 }: {
-  submissionId: string;
+  sessionId: string;
   submittedAt: Date;
   result: DiagnosticResult;
 }) {
@@ -23,31 +28,57 @@ export function DiagnosticBanner({
     Math.floor((Date.now() - submittedAt.getTime()) / (24 * 60 * 60 * 1000)),
   );
   const focus = result.recommended_focus_topics.slice(0, 3).join(", ");
+  const flatCopy = result.single_or_flat_comparison_copy;
+  const strongest = MODULE_LABELS[result.strongest_module as keyof typeof MODULE_LABELS]
+    ?? result.strongest_module;
+  const weakest = MODULE_LABELS[result.weakest_module as keyof typeof MODULE_LABELS]
+    ?? result.weakest_module;
+
   return (
-    <section
+    <Card
       data-testid="diagnostic-banner"
       data-days-ago={daysAgo}
-      className="rounded border-l-4 border-blue-600 bg-blue-50 p-3 text-sm"
+      className="gap-0 border-l-4 border-l-brand-500 bg-brand-500/[0.06]"
     >
-      <p>
-        <strong>Your diagnostic from {daysAgo === 0 ? "today" : `${daysAgo} day${daysAgo === 1 ? "" : "s"} ago`}.</strong>{" "}
-        Strongest:{" "}
-        <span data-testid="diagnostic-banner-strongest">
-          {MODULE_LABEL[result.strongest_module] ?? result.strongest_module}
-        </span>
-        . Weakest:{" "}
-        <span data-testid="diagnostic-banner-weakest">
-          {MODULE_LABEL[result.weakest_module] ?? result.weakest_module}
-        </span>
-        .{focus && <> Suggested focus: {focus}.</>}{" "}
-        <Link
-          href={`/diagnostic/results/${submissionId}`}
-          className="underline"
-          data-testid="diagnostic-banner-link"
-        >
-          See full diagnostic
-        </Link>
-      </p>
-    </section>
+      <div className="flex flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5">
+        <div className="text-sm text-text">
+          <p className="font-semibold text-text">
+            Your diagnostic from {relativeDays(submittedAt)}.
+          </p>
+          <p className="mt-1 text-text-muted">
+            {flatCopy ? (
+              <span data-testid="diagnostic-banner-flat-copy">{flatCopy}</span>
+            ) : (
+              <>
+                Strongest:{" "}
+                <span
+                  data-testid="diagnostic-banner-strongest"
+                  className="font-medium text-text"
+                >
+                  {strongest}
+                </span>
+                . Weakest:{" "}
+                <span
+                  data-testid="diagnostic-banner-weakest"
+                  className="font-medium text-text"
+                >
+                  {weakest}
+                </span>
+                .{focus ? <> Suggested focus: {focus}.</> : null}
+              </>
+            )}
+          </p>
+        </div>
+        <Button asChild variant="outline" size="sm" className="sm:shrink-0">
+          <Link
+            href={`/diagnostic/results/${sessionId}`}
+            data-testid="diagnostic-banner-link"
+          >
+            See full diagnostic
+            <ArrowRight />
+          </Link>
+        </Button>
+      </div>
+    </Card>
   );
 }

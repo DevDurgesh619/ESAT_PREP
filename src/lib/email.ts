@@ -1,7 +1,11 @@
-// Logged-only email sender for the prototype phase.
-// Pre-launch task: when real SMTP/transactional email is wired, REMOVE this
-// file's dev-sender code path entirely (and drop the dev_email_outbox table).
-// The pre-launch helper should NOT just gate the dev sender behind a flag.
+// Logged-only email sender. The prototype + small-cohort phase uses the
+// `dev_email_outbox` table as the only delivery surface — the admin
+// operator reads from `/admin/email-outbox` (or the table directly) and
+// hand-relays verification + password-reset links to the cohort.
+//
+// PRE-LAUNCH (public sign-ups): wire a real transactional provider here
+// (Resend / Sendgrid / SES). Once that's done, drop the dev_email_outbox
+// table and this entire dev-sender path.
 import { db } from "@/db";
 import { devEmailOutbox } from "@/db/schema/onboarding";
 
@@ -13,18 +17,15 @@ export type EmailMessage = {
 };
 
 export async function sendEmail(msg: EmailMessage): Promise<void> {
-  // Hard guard: never quietly drop a verification email in production.
-  if (process.env.NODE_ENV === "production") {
-    throw new Error(
-      "lib/email.ts dev-sender invoked in production. Wire a real transactional email provider before launch and remove this code path.",
+  // No production hard-throw — for the small invited cohort we accept
+  // manual relay from the admin outbox. The DB row is the single source
+  // of truth; the operator monitors `/admin/email-outbox`.
+  if (process.env.NODE_ENV !== "production") {
+    // eslint-disable-next-line no-console
+    console.log(
+      `\n[dev-email] to=${msg.to}\n[dev-email] subject=${msg.subject}\n[dev-email] body:\n${msg.body}\n`,
     );
   }
-
-  // Local dev visibility: console + dev_email_outbox row.
-  // eslint-disable-next-line no-console
-  console.log(
-    `\n[dev-email] to=${msg.to}\n[dev-email] subject=${msg.subject}\n[dev-email] body:\n${msg.body}\n`,
-  );
 
   await db.insert(devEmailOutbox).values({
     toEmail: msg.to,

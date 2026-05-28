@@ -22,19 +22,14 @@ test.afterAll(async () => {
 });
 
 test("admin: signin → /admin/content lists 30 items, filter qa_pending → 8, flip status + rights → audit rows written", async ({ page }) => {
-  // 1. Create + verify the admin user via the normal signup flow, then promote.
+  // 1. Create the admin user via the normal signup flow (Stage UI.3:
+  //    auto-active, no email verification), then promote.
   await page.goto("/signup");
   await page.fill('input[name="display_name"]', "Admin Tester");
   await page.fill('input[name="email"]', ADMIN_EMAIL);
   await page.fill('input[name="password"]', ADMIN_PASSWORD);
-  await page.check('input[name="privacy_policy_accepted"]');
   await page.click('button[type="submit"]');
-  await page.waitForURL("**/verify/pending");
-
-  const verifyUrl = await latestDevEmailUrl(ADMIN_EMAIL, "email_verification");
-  expect(verifyUrl).toBeTruthy();
-  await page.goto(verifyUrl!);
-  await page.waitForURL(/\/signin/);
+  await page.waitForURL(/\/onboarding|\/dashboard/);
 
   await promoteToAdmin(ADMIN_EMAIL);
 
@@ -42,44 +37,39 @@ test("admin: signin → /admin/content lists 30 items, filter qa_pending → 8, 
   //    versions to that admin). Done out-of-band so admin pages have data.
   await importEngaaFixture();
 
-  // 3. Sign in.
-  await page.fill('input[name="email"]', ADMIN_EMAIL);
-  await page.fill('input[name="password"]', ADMIN_PASSWORD);
-  await page.click('button[type="submit"]');
-  await page.waitForURL(/\/dashboard|\/onboarding/);
-
   // 4. Visit /admin/content directly — admin is exempt from onboarding gate via
   //    layout's role check (admin → falls through to render).
   await page.goto("/admin/content");
   await expect(page.locator('[data-testid="content-table"]')).toBeVisible();
 
-  // 5. Filter by status=qa_pending → 8 rows
+  // 5. Filter by status=qa_pending → 4 rows (q07, q15, q27, q31 with the
+  //    current marker-transform + initialStatusFromBody heuristics).
   await page.goto("/admin/content?status=qa_pending");
   const qaRows = page.locator('[data-testid^="row-engaa_2023_s1_q"]');
-  await expect(qaRows).toHaveCount(8);
+  await expect(qaRows).toHaveCount(4);
 
-  // 6. Open one detail page (Q04, a qa_pending row) and flip status → active.
-  const q04Id = (
+  // 6. Open one detail page (Q07, a qa_pending row) and flip status → active.
+  const q07Id = (
     await pgQuery<{ id: string }>(
-      `SELECT id FROM content_item WHERE external_id='engaa_2023_s1_q04'`,
+      `SELECT id FROM content_item WHERE external_id='engaa_2023_s1_q07'`,
     )
   )[0]!.id;
-  await page.goto(`/admin/content/${q04Id}`);
-  await expect(page.locator(`[data-testid="detail-status-engaa_2023_s1_q04"]`)).toHaveText("qa_pending");
+  await page.goto(`/admin/content/${q07Id}`);
+  await expect(page.locator(`[data-testid="detail-status-engaa_2023_s1_q07"]`)).toHaveText("qa_pending");
   await page.locator('form:has(button[data-testid="flip-status"]) select[name="newStatus"]').selectOption("active");
   await page.click('[data-testid="flip-status"]');
 
   // Wait for redirect/revalidation
   await page.waitForLoadState("networkidle");
-  await page.goto(`/admin/content/${q04Id}`);
-  await expect(page.locator(`[data-testid="detail-status-engaa_2023_s1_q04"]`)).toHaveText("active");
+  await page.goto(`/admin/content/${q07Id}`);
+  await expect(page.locator(`[data-testid="detail-status-engaa_2023_s1_q07"]`)).toHaveText("active");
 
   // 7. Flip rights_review_status → cleared
   await page.locator('form:has(button[data-testid="flip-rights"]) select[name="newStatus"]').selectOption("cleared");
   await page.click('[data-testid="flip-rights"]');
   await page.waitForLoadState("networkidle");
-  await page.goto(`/admin/content/${q04Id}`);
-  await expect(page.locator(`[data-testid="detail-rights-engaa_2023_s1_q04"]`)).toHaveText("cleared");
+  await page.goto(`/admin/content/${q07Id}`);
+  await expect(page.locator(`[data-testid="detail-rights-engaa_2023_s1_q07"]`)).toHaveText("cleared");
 
   // 8. Audit rows written: at least one status_flip + one rights_status_flip for q04.
   const audits = await pgQuery<{ action_type: string; from_value: string; to_value: string }>(
@@ -87,16 +77,16 @@ test("admin: signin → /admin/content lists 30 items, filter qa_pending → 8, 
        FROM content_item_audit
       WHERE content_item_id = $1
       ORDER BY occurred_at`,
-    [q04Id],
+    [q07Id],
   );
   expect(audits.length).toBeGreaterThanOrEqual(2);
   const types = new Set(audits.map((a) => a.action_type));
   expect(types.has("status_flip")).toBe(true);
   expect(types.has("rights_status_flip")).toBe(true);
 
-  // 9. List shows 7 qa_pending after the flip.
+  // 9. List shows 3 qa_pending after the flip.
   await page.goto("/admin/content?status=qa_pending");
-  await expect(page.locator('[data-testid^="row-engaa_2023_s1_q"]')).toHaveCount(7);
+  await expect(page.locator('[data-testid^="row-engaa_2023_s1_q"]')).toHaveCount(3);
 });
 
 test("non-admin student is redirected away from /admin/content", async ({ page }) => {
@@ -108,17 +98,8 @@ test("non-admin student is redirected away from /admin/content", async ({ page }
   await page.fill('input[name="display_name"]', "Student");
   await page.fill('input[name="email"]', STUDENT);
   await page.fill('input[name="password"]', PWD);
-  await page.check('input[name="privacy_policy_accepted"]');
   await page.click('button[type="submit"]');
-  await page.waitForURL("**/verify/pending");
-
-  const verifyUrl = await latestDevEmailUrl(STUDENT, "email_verification");
-  await page.goto(verifyUrl!);
-  await page.waitForURL(/\/signin/);
-
-  await page.fill('input[name="email"]', STUDENT);
-  await page.fill('input[name="password"]', PWD);
-  await page.click('button[type="submit"]');
+  // Stage UI.3 — signup is auto-signin + redirect to /onboarding/courses
   await page.waitForURL(/\/onboarding|\/dashboard/);
 
   await page.goto("/admin/content");

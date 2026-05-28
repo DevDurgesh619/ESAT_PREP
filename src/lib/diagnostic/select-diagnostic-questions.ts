@@ -9,6 +9,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { pgTextArray } from "@/lib/db/pg-array";
 import type { Module } from "@/db/enums";
+import { EXCLUDE_TEST_FIXTURES_BARE } from "@/lib/content/test-fixture-filter";
 
 export const DIAGNOSTIC_TARGET_TOTAL = 12;
 export const DIAGNOSTIC_TIME_SECONDS = 20 * 60;
@@ -45,6 +46,7 @@ export async function selectDiagnosticQuestions(
        AND status = 'active'
        AND item_type = 'exam_item'
        AND current_version_id IS NOT NULL
+       ${EXCLUDE_TEST_FIXTURES_BARE}
      ORDER BY module, random()
   `);
   // Cap to 3 per module.
@@ -77,6 +79,7 @@ export async function selectDiagnosticQuestions(
              AND status = 'active'
              AND item_type = 'exam_item'
              AND current_version_id IS NOT NULL
+             ${EXCLUDE_TEST_FIXTURES_BARE}
              AND ${
                anchorIds.length === 0
                  ? sql`true`

@@ -9,6 +9,8 @@ function makeVersion(): ContentItemVersion {
     contentItemId: "00000000-0000-0000-0000-000000000002",
     versionNumber: 1,
     questionBody: "What is 2+2?",
+    questionImagePath: null,
+    optionsTableImagePath: null,
     options: [
       { index: 0, body: "3", trap_classification: "arithmetic_error" },
       { index: 1, body: "4", trap_classification: "correct" },
@@ -50,12 +52,15 @@ function makeCandidate(): ItemCandidate {
     reusabilityRating: "use_as_is",
     defaultTargetSeconds: v.targetSeconds,
     questionBody: v.questionBody,
+    questionImagePath: v.questionImagePath,
+    optionsTableImagePath: v.optionsTableImagePath,
     options: v.options,
     correctOptionIndex: v.correctOptionIndex!,
     explanationFast: v.explanationFast,
     explanationFull: v.explanationFull,
     explanationTraps: v.explanationTraps,
     targetSeconds: v.targetSeconds,
+    expectedImages: [],
   };
 }
 
@@ -120,6 +125,27 @@ describe("diffVersioned — new-version cases", () => {
   it("options length change", () => {
     const c = makeCandidate();
     c.options = c.options.slice(0, 3);
+    expect(diffVersioned(makeVersion(), c)).toBe("new-version");
+  });
+
+  it("question_image_path added", () => {
+    const c = makeCandidate();
+    c.questionImagePath = "engaa_2023/q01.png";
+    expect(diffVersioned(makeVersion(), c)).toBe("new-version");
+  });
+
+  it("options_table_image_path added", () => {
+    const c = makeCandidate();
+    c.optionsTableImagePath =
+      "/api/content-image/engaa_2018_section_1/q14_OptionTable.png";
+    expect(diffVersioned(makeVersion(), c)).toBe("new-version");
+  });
+
+  it("option image_path added", () => {
+    const c = makeCandidate();
+    c.options = c.options.map((o, i) =>
+      i === 0 ? { ...o, image_path: "engaa_2023/q01_opt_a.png" } : o,
+    );
     expect(diffVersioned(makeVersion(), c)).toBe("new-version");
   });
 });

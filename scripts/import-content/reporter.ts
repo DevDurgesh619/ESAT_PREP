@@ -22,4 +22,17 @@ export function printSummary(parse: ParseResult, summary: ImportSummary): void {
     // eslint-disable-next-line no-console
     console.log(`  errored ${o.externalId}: ${o.error}`);
   }
+
+  if (summary.imagesExpected > 0 || summary.imageWarnings.length > 0) {
+    // eslint-disable-next-line no-console
+    console.log("");
+    // eslint-disable-next-line no-console
+    console.log(
+      `Diagrams: ${summary.imagesPresent}/${summary.imagesExpected} present (${summary.imageWarnings.length} missing)`,
+    );
+    for (const w of summary.imageWarnings) {
+      // eslint-disable-next-line no-console
+      console.log(`  missing ${w.externalId}: ${w.filename}`);
+    }
+  }
 }

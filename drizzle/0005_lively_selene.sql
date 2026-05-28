@@ -1,0 +1,1 @@
+ALTER TABLE "content_item_version" ADD COLUMN "options_table_image_path" text;

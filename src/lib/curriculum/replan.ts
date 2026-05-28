@@ -24,6 +24,7 @@ export type ReplanReason =
   | "dashboard_load"
   | "diagnostic_complete"
   | "mock_complete"
+  | "trainer_complete"
   | "profile_changed"
   | "action_wrong_slow";
 

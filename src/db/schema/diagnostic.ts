@@ -12,7 +12,22 @@ import { users } from "./users";
 import { contentSessions } from "./sessions";
 import type { PACING_SUMMARY } from "../enums";
 
-// DiagnosticResult shape per spec §2.17
+// Per-topic breakdown row used to surface granular "focus topics" beyond
+// the broad weakest_module / level-1 names. Each row is one primary-topic
+// leaf across the diagnostic's actions.
+export type DiagnosticTopicBreakdown = {
+  topicId: string;
+  slug: string; // e.g. "phys.mechanics.kinematics"
+  name: string;
+  module: string;
+  attempted: number; // total actions on this topic
+  correct: number; // correct_fast + correct_slow
+  wrong: number; // wrong_fast + wrong_slow
+  abandoned: number; // unanswered / strategic_abandon
+  accuracy: number; // correct / attempted (0..1)
+};
+
+// DiagnosticResult shape per spec §2.17 (+ topic_breakdown extension)
 export type DiagnosticResult = {
   modules_assessed: string[];
   per_module_estimated_range: Record<string, { low: number; high: number }>;
@@ -21,6 +36,15 @@ export type DiagnosticResult = {
   strongest_module: string;
   recommended_focus_topics: string[];
   pacing_summary: (typeof PACING_SUMMARY)[number];
+  // Stage F.5: present whenever strongest_module === weakest_module. Two
+  // shapes: (a) only one module had data; (b) multiple modules with
+  // identical mid-readiness. Renderers fall through to this string and
+  // suppress the strongest/weakest/suggested-focus stanza.
+  single_or_flat_comparison_copy?: string;
+  // Topic-level granularity. Sorted by ascending accuracy (weakest first),
+  // tiebroken by attempted desc. May be empty when the diagnostic has no
+  // primary topic data (legacy submissions pre-extension).
+  topic_breakdown?: DiagnosticTopicBreakdown[];
 };
 
 export const diagnosticSubmissions = pgTable(

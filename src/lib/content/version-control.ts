@@ -5,6 +5,8 @@ import type { ItemCandidate } from "./candidate";
 
 export const VERSIONED_FIELDS = [
   "questionBody",
+  "questionImagePath",
+  "optionsTableImagePath",
   "options",
   "correctOptionIndex",
   "explanationFast",
@@ -20,6 +22,8 @@ export function diffVersioned(
   candidate: ItemCandidate,
 ): VersionDiffResult {
   if (existing.questionBody !== candidate.questionBody) return "new-version";
+  if ((existing.questionImagePath ?? null) !== (candidate.questionImagePath ?? null)) return "new-version";
+  if ((existing.optionsTableImagePath ?? null) !== (candidate.optionsTableImagePath ?? null)) return "new-version";
   if (existing.correctOptionIndex !== candidate.correctOptionIndex) return "new-version";
   if (existing.targetSeconds !== candidate.targetSeconds) return "new-version";
   if ((existing.explanationFast ?? null) !== (candidate.explanationFast ?? null)) return "new-version";
@@ -37,6 +41,7 @@ function optionsEqual(a: ContentOption[], b: ContentOption[]): boolean {
     if (x.index !== y.index) return false;
     if (x.body !== y.body) return false;
     if (x.trap_classification !== y.trap_classification) return false;
+    if ((x.image_path ?? null) !== (y.image_path ?? null)) return false;
   }
   return true;
 }

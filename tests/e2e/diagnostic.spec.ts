@@ -149,14 +149,14 @@ test("diagnostic → user link: signing up with the same email re-points Diagnos
   );
   expect(before[0]!.user_id).toBeNull();
 
-  // Now sign up with the same email.
+  // Now sign up with the same email. Stage UI.3 — auto-signin + redirect
+  // to /onboarding/courses (privacy checkbox + email verification removed).
   await page.goto("/signup");
   await page.fill('input[name="display_name"]', "Linked User");
   await page.fill('input[name="email"]', LINK_EMAIL);
   await page.fill('input[name="password"]', PASSWORD);
-  await page.check('input[name="privacy_policy_accepted"]');
   await page.click('button[type="submit"]');
-  await page.waitForURL(/\/verify\/pending/);
+  await page.waitForURL(/\/onboarding\/courses|\/dashboard/);
 
   // The signup action's linkDiagnosticToUser should have re-pointed the rows.
   const after = await pgQuery<{ user_id: string | null }>(

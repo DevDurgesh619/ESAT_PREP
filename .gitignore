@@ -40,10 +40,19 @@ test-results
 # Prototype-only content under rights review
 # Per CLAUDE.md and spec §16 — official questions stay local and uncommitted
 content/questions/
+# Stage H — the user's extraction working directory holds the same kind of
+# rights-sensitive content (CSVs + diagram images + audit docs); stays local.
+All Years CSV(ENGAA and NSAA)/
+# Per-paper import reports include the parsed body / image references and
+# may echo question content; keep local.
+content-import-reports/
 
 # Local seed/scratch data
 *.tmp
 *.swp
+
+# Lighthouse audit reports (build artifacts, large JSON, regenerable)
+.lighthouse/
 
 # TypeScript incremental build info
 *.tsbuildinfo

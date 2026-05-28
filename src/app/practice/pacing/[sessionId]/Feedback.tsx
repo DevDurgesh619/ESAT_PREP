@@ -1,16 +1,23 @@
 "use client";
 import { useTransition } from "react";
+import { ArrowRight, CircleCheck, CircleX } from "lucide-react";
 import { MathMarkdown } from "@/lib/markdown/MathMarkdown";
 import { advance, type SubmitAttemptResult } from "./actions";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { ClassificationBadge } from "@/components/classification-badge";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import { ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
+import type { OutcomeClassification } from "@/db/enums";
 
-const CLASSIFICATION_LABEL: Record<string, string> = {
-  correct_fast: "Correct, within target",
-  correct_slow: "Correct, over target",
-  wrong_fast: "Wrong, within target",
-  wrong_slow: "Wrong, over target",
-  wrong_strategic_abandon: "Wrong (you marked as guess) — strategic abandon",
-  unanswered: "Unanswered",
-};
+function isCorrect(cls: OutcomeClassification): boolean {
+  return cls === "correct_fast" || cls === "correct_slow";
+}
 
 export function Feedback({
   result,
@@ -25,49 +32,95 @@ export function Feedback({
 }) {
   const [pending, startTransition] = useTransition();
   const isLast = questionIndex + 1 >= totalQuestions;
+  const correct = isCorrect(result.outcomeClassification as OutcomeClassification);
 
   return (
     <div className="space-y-4" data-testid="feedback-panel">
-      <div className="rounded border border-gray-300 bg-white p-4">
-        <h3 className="font-medium">
-          Result: <span data-testid="feedback-classification">{CLASSIFICATION_LABEL[result.outcomeClassification] ?? result.outcomeClassification}</span>
-        </h3>
-        <p className="mt-1 text-sm text-gray-700">
-          Correct option: <strong>{String.fromCharCode(65 + result.correctOptionIndex)}</strong>
-          {" · "}
-          {result.wasWithinTarget ? "Within target time." : "Over target time."}
-        </p>
-      </div>
-
-      {result.explanationFast && (
-        <div className="rounded border border-gray-300 bg-white p-4">
-          <h4 className="text-sm font-medium">Fast explanation (≤90s path)</h4>
-          <div className="mt-1 text-sm">
-            <MathMarkdown source={result.explanationFast} />
+      <Card className="gap-0">
+        <div className="flex items-start gap-3 px-4 py-4 sm:px-6 sm:py-5">
+          <span
+            aria-hidden="true"
+            className={cn(
+              "mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full",
+              correct ? "bg-success-soft text-success" : "bg-error-soft text-error",
+            )}
+          >
+            {correct ? <CircleCheck className="size-5" /> : <CircleX className="size-5" />}
+          </span>
+          <div className="flex-1">
+            <div className="flex items-center gap-2">
+              <h3 className="text-base font-semibold text-text">Result</h3>
+              <span data-testid="feedback-classification">
+                <ClassificationBadge
+                  classification={result.outcomeClassification as OutcomeClassification}
+                />
+              </span>
+            </div>
+            <p className="mt-1.5 text-sm text-text-muted">
+              Correct option:{" "}
+              <span className="font-semibold text-text">
+                {String.fromCharCode(65 + result.correctOptionIndex)}
+              </span>
+              {" · "}
+              {result.wasWithinTarget ? "Within target time." : "Over target time."}
+            </p>
           </div>
         </div>
-      )}
+      </Card>
 
-      {result.explanationFull && (
-        <details className="rounded border border-gray-300 bg-white p-4 text-sm">
-          <summary className="cursor-pointer font-medium">Full explanation</summary>
-          <div className="mt-2">
-            <MathMarkdown source={result.explanationFull} />
+      {result.explanationFast ? (
+        <Card className="gap-0">
+          <div className="px-4 py-4 sm:px-6 sm:py-5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-text-subtle">
+              Fast explanation (≤90s path)
+            </p>
+            <div className="mt-2 text-sm text-text">
+              <MathMarkdown source={result.explanationFast} />
+            </div>
           </div>
-        </details>
-      )}
+        </Card>
+      ) : null}
 
-      {result.explanationTraps && (
-        <details className="rounded border border-gray-300 bg-white p-4 text-sm">
-          <summary className="cursor-pointer font-medium">Why the wrong options tempt</summary>
-          <div className="mt-2">
-            <MathMarkdown source={result.explanationTraps} />
+      {result.explanationFull ? (
+        <Card className="gap-0">
+          <div className="px-4 py-4 sm:px-6 sm:py-5">
+            <Collapsible>
+              <CollapsibleTrigger className="group inline-flex items-center gap-1.5 text-sm font-semibold text-text hover:underline focus-visible:outline-none">
+                <ChevronDown
+                  className="size-4 transition-transform group-data-[state=closed]:-rotate-90"
+                  aria-hidden="true"
+                />
+                Full explanation
+              </CollapsibleTrigger>
+              <CollapsibleContent className="mt-3 text-sm text-text">
+                <MathMarkdown source={result.explanationFull} />
+              </CollapsibleContent>
+            </Collapsible>
           </div>
-        </details>
-      )}
+        </Card>
+      ) : null}
+
+      {result.explanationTraps ? (
+        <Card className="gap-0">
+          <div className="px-4 py-4 sm:px-6 sm:py-5">
+            <Collapsible>
+              <CollapsibleTrigger className="group inline-flex items-center gap-1.5 text-sm font-semibold text-text hover:underline focus-visible:outline-none">
+                <ChevronDown
+                  className="size-4 transition-transform group-data-[state=closed]:-rotate-90"
+                  aria-hidden="true"
+                />
+                Why the wrong options tempt
+              </CollapsibleTrigger>
+              <CollapsibleContent className="mt-3 text-sm text-text">
+                <MathMarkdown source={result.explanationTraps} />
+              </CollapsibleContent>
+            </Collapsible>
+          </div>
+        </Card>
+      ) : null}
 
       <div>
-        <button
+        <Button
           type="button"
           disabled={pending}
           onClick={() => {
@@ -76,10 +129,10 @@ export function Feedback({
             });
           }}
           data-testid="continue-next"
-          className="rounded bg-black px-4 py-2 text-white disabled:opacity-50"
         >
           {pending ? "…" : isLast ? "See results" : "Continue"}
-        </button>
+          {!pending ? <ArrowRight /> : null}
+        </Button>
       </div>
     </div>
   );

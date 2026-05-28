@@ -12,7 +12,7 @@ export default function ForgotPasswordPage() {
     return (
       <main className="mx-auto max-w-md p-8">
         <h1 className="text-2xl font-semibold">Check your email</h1>
-        <p className="mt-2 text-sm text-gray-600">
+        <p className="mt-2 text-sm text-text-muted">
           If an account exists for that email, we've sent a reset link. The link
           expires in 1 hour.
         </p>
@@ -26,7 +26,7 @@ export default function ForgotPasswordPage() {
   return (
     <main className="mx-auto max-w-md p-8">
       <h1 className="text-2xl font-semibold">Forgot password</h1>
-      <p className="mt-2 text-sm text-gray-600">
+      <p className="mt-2 text-sm text-text-muted">
         Enter the email on your account. We'll send a reset link.
       </p>
       <form action={action} className="mt-6 space-y-4">
@@ -37,16 +37,16 @@ export default function ForgotPasswordPage() {
             type="email"
             autoComplete="email"
             required
-            className="mt-1 block w-full rounded border border-gray-300 px-3 py-2"
+            className="mt-1 block w-full rounded border border-border bg-surface px-3 py-2 text-text"
           />
         </label>
         {state.error && (
-          <p data-testid="form-error" className="text-sm text-red-600">{state.error}</p>
+          <p data-testid="form-error" className="text-sm text-error">{state.error}</p>
         )}
         <button
           type="submit"
           disabled={pending}
-          className="w-full rounded bg-black px-4 py-2 text-white disabled:opacity-50"
+          className="w-full rounded bg-primary px-4 py-2 font-medium text-primary-foreground disabled:opacity-50"
         >
           {pending ? "Sending…" : "Send reset link"}
         </button>
