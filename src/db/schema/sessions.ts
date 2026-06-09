@@ -47,6 +47,10 @@ export type SessionStateDoc = {
   started_at: string;
   last_activity_at: string;
   submitted_at: string | null;
+  // Only set for diagnostic sessions: the modules the student picked
+  // on /diagnostic/start. Used so the result page can label the
+  // coverage of the diagnostic without re-reading every action.
+  selected_modules?: Module[];
 };
 
 export const contentSessions = pgTable(

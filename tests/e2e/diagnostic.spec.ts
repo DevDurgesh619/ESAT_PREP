@@ -41,6 +41,10 @@ test.afterAll(async () => {
 
 test("anonymous diagnostic: begin → answer all → results page → email capture → DiagnosticSubmission row written", async ({ page }) => {
   await page.goto("/diagnostic/start");
+  // Pick m2 + phys alongside the always-required m1, so the diagnostic
+  // covers exactly the modules an m1/m2/phys student would face.
+  await page.check('[data-testid="module-pick-m2"] input[name="modules"]');
+  await page.check('[data-testid="module-pick-phys"] input[name="modules"]');
   await page.click('[data-testid="diagnostic-begin"]');
   await page.waitForURL(/\/diagnostic\/[0-9a-f-]+/);
   const sessionId = page.url().split("/").pop()!;
@@ -76,6 +80,8 @@ test("anonymous diagnostic: begin → answer all → results page → email capt
   const moduleLine = page.locator('[data-testid^="diag-module-"]').first();
   await expect(moduleLine).toBeVisible();
   await expect(moduleLine).toContainText(/Based on \d+ questions?, your \w+ readiness range is [\d.]+–[\d.]+ \(/);
+  // The student picked m1/m2/phys — bio must not appear in the results.
+  await expect(page.locator('[data-testid="diag-module-bio"]')).toHaveCount(0);
 
   // Email capture.
   await page.fill('[data-testid="diag-email"]', DIAG_EMAIL);
@@ -111,6 +117,8 @@ test("anonymous diagnostic: begin → answer all → results page → email capt
 test("diagnostic → user link: signing up with the same email re-points DiagnosticSubmission.user_id", async ({ page }) => {
   // Start + complete a diagnostic.
   await page.goto("/diagnostic/start");
+  await page.check('[data-testid="module-pick-m2"] input[name="modules"]');
+  await page.check('[data-testid="module-pick-phys"] input[name="modules"]');
   await page.click('[data-testid="diagnostic-begin"]');
   await page.waitForURL(/\/diagnostic\/[0-9a-f-]+/);
   const sessionId = page.url().split("/").pop()!;

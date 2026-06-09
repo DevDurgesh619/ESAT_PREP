@@ -17,8 +17,10 @@ import { actions as actionsTable } from "@/db/schema/actions";
 import { users } from "@/db/schema/users";
 import {
   selectDiagnosticQuestions,
+  normalizeDiagnosticModules,
   DIAGNOSTIC_TIME_SECONDS,
 } from "./select-diagnostic-questions";
+import type { Module } from "@/db/enums";
 import {
   computeDiagnosticResult,
   type ResultActionInput,
@@ -49,11 +51,13 @@ export type CreateDiagnosticResult = {
 };
 
 export async function createDiagnosticSession(
-  opts: { userId?: string; now?: Date } = {},
+  opts: { userId?: string; modules: Module[]; now?: Date },
 ): Promise<CreateDiagnosticResult> {
   const now = opts.now ?? new Date();
   const ownerUserId = opts.userId ?? SENTINEL_USER_ID;
-  const sel = await selectDiagnosticQuestions(now);
+  // normalizeDiagnosticModules enforces m1 always + ≤3 modules + valid values.
+  const modules = normalizeDiagnosticModules(opts.modules);
+  const sel = await selectDiagnosticQuestions(modules);
   if (sel.length === 0) {
     throw new DiagnosticError(
       "No active diagnostic content available yet. Try again later.",
@@ -113,6 +117,7 @@ export async function createDiagnosticSession(
       started_at: startedAt.toISOString(),
       last_activity_at: startedAt.toISOString(),
       submitted_at: null,
+      selected_modules: modules,
     };
 
     const [sess] = await tx

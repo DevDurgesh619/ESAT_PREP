@@ -1,14 +1,17 @@
 // Diagnostic question selector. ~12 questions / 20 minutes.
 //
-// Per spec §11 + Stage E plan §4.6:
-//   - 3 modules: m1, m2, plus a third rotated from {bio, chem, phys}.
-//   - Anchor items (content_item.diagnostic_anchor=true) preferred — they
-//     are the cross-cohort comparability backbone.
-//   - Fillers: random from the same modules, excluding anchors already drawn.
+// The student picks their modules on /diagnostic/start. Maths 1 is the only
+// always-required ESAT module; the student adds the others they're most
+// likely to face. Selector receives that picked list and only draws from it
+// — no daily rotation, no irrelevant modules.
+//
+// Anchor items (content_item.diagnostic_anchor = true) are preferred — they
+// are the cross-cohort comparability backbone. Fillers come from the same
+// picked modules.
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { pgTextArray } from "@/lib/db/pg-array";
-import type { Module } from "@/db/enums";
+import { MODULES, type Module } from "@/db/enums";
 import { EXCLUDE_TEST_FIXTURES_BARE } from "@/lib/content/test-fixture-filter";
 
 export const DIAGNOSTIC_TARGET_TOTAL = 12;
@@ -21,21 +24,57 @@ export type SelectedDiagnosticQuestion = {
   isAnchor: boolean;
 };
 
-const ROTATING_MODULES: Module[] = ["bio", "chem", "phys"];
+export class DiagnosticModuleSelectionError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "DiagnosticModuleSelectionError";
+  }
+}
 
-function pickRotatedThirdModule(seedDate = new Date()): Module {
-  // Day-bucket rotation so the third module is stable for 24h.
-  const dayBucket = Math.floor(seedDate.getTime() / 86_400_000);
-  return ROTATING_MODULES[dayBucket % ROTATING_MODULES.length]!;
+/**
+ * Normalize + validate a list of picked modules.
+ *   - Maths 1 is always required.
+ *   - 1–3 modules total (the student picks up to 2 alongside M1).
+ *   - Every entry must be a real Module.
+ * Returns a de-duplicated module list with m1 always first.
+ */
+export function normalizeDiagnosticModules(picked: unknown): Module[] {
+  if (!Array.isArray(picked)) {
+    throw new DiagnosticModuleSelectionError("modules must be an array");
+  }
+  const seen = new Set<Module>();
+  for (const m of picked) {
+    if (typeof m !== "string" || !(MODULES as readonly string[]).includes(m)) {
+      throw new DiagnosticModuleSelectionError(`invalid module: ${String(m)}`);
+    }
+    seen.add(m as Module);
+  }
+  // m1 is compulsory: always include.
+  seen.add("m1");
+  if (seen.size > 3) {
+    throw new DiagnosticModuleSelectionError(
+      "pick at most 2 modules besides Maths 1",
+    );
+  }
+  // Stable order: m1 first, then the rest in MODULES order.
+  const ordered: Module[] = [];
+  for (const m of MODULES) if (seen.has(m)) ordered.push(m);
+  return ordered;
 }
 
 export async function selectDiagnosticQuestions(
-  now = new Date(),
+  modules: Module[],
 ): Promise<SelectedDiagnosticQuestion[]> {
-  const thirdModule = pickRotatedThirdModule(now);
-  const modules: Module[] = ["m1", "m2", thirdModule];
+  if (modules.length === 0) {
+    throw new DiagnosticModuleSelectionError(
+      "selectDiagnosticQuestions requires at least one module",
+    );
+  }
+  // Anchor cap scales with module count so we never overflow the target on
+  // 1-module diagnostics (cap=12) while staying balanced for 3-module (cap=4).
+  const perModuleCap = Math.ceil(DIAGNOSTIC_TARGET_TOTAL / modules.length);
 
-  // Anchors (capped at 3 per module).
+  // Anchors first, capped per module.
   const anchorRows = await db.execute(sql`
     SELECT id AS content_item_id,
            current_version_id AS content_item_version_id,
@@ -49,22 +88,21 @@ export async function selectDiagnosticQuestions(
        ${EXCLUDE_TEST_FIXTURES_BARE}
      ORDER BY module, random()
   `);
-  // Cap to 3 per module.
   const anchors: SelectedDiagnosticQuestion[] = [];
-  const perModule: Record<string, number> = {};
+  const anchorPerModule: Record<string, number> = {};
   for (const r of anchorRows.rows) {
     const m = String(r.module);
-    if ((perModule[m] ?? 0) >= 3) continue;
+    if ((anchorPerModule[m] ?? 0) >= perModuleCap) continue;
     anchors.push({
       contentItemId: String(r.content_item_id),
       contentItemVersionId: String(r.content_item_version_id),
       module: m as Module,
       isAnchor: true,
     });
-    perModule[m] = (perModule[m] ?? 0) + 1;
+    anchorPerModule[m] = (anchorPerModule[m] ?? 0) + 1;
   }
 
-  // Fillers: random items from the same modules, excluding the anchor IDs.
+  // Fillers: random items from the same picked modules, excluding anchors.
   const need = Math.max(0, DIAGNOSTIC_TARGET_TOTAL - anchors.length);
   const anchorIds = anchors.map((a) => a.contentItemId);
   const fillerRows =

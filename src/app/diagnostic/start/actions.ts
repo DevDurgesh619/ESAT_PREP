@@ -3,20 +3,39 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { auth } from "@/auth";
 import { createDiagnosticSession } from "@/lib/diagnostic/diagnostic-session";
+import {
+  normalizeDiagnosticModules,
+  DiagnosticModuleSelectionError,
+} from "@/lib/diagnostic/select-diagnostic-questions";
+import { MODULES, type Module } from "@/db/enums";
 
-export async function beginDiagnostic(): Promise<void> {
+export async function beginDiagnostic(formData: FormData): Promise<void> {
+  // Read the modules the student chose. normalizeDiagnosticModules forces
+  // m1 to be present even if the checkbox was somehow stripped client-side.
+  const raw = formData.getAll("modules").map((v) => String(v));
+  const valid = raw.filter((m) =>
+    (MODULES as readonly string[]).includes(m),
+  );
+
+  let modules: Module[];
+  try {
+    modules = normalizeDiagnosticModules(valid);
+  } catch (e) {
+    const msg =
+      e instanceof DiagnosticModuleSelectionError
+        ? e.message
+        : "invalid_selection";
+    redirect(`/diagnostic/start?error=${encodeURIComponent(msg)}`);
+  }
+
   // If a signed-in user is starting the diagnostic, own the session by their
   // userId from the start — no anonymous sentinel + later link dance.
-  // Their actions land in their account immediately and feed dashboard
-  // readiness as soon as the diagnostic finishes.
   const session = await auth();
   const userId =
     typeof session?.user?.id === "string" ? session.user.id : undefined;
 
-  const r = await createDiagnosticSession({ userId });
+  const r = await createDiagnosticSession({ userId, modules });
   const c = await cookies();
-  // 2-hour cookie scope. Used by /diagnostic/[sessionId] to verify the
-  // visitor is the one who started this session. Not security-grade.
   c.set("dx_session", r.sessionId, {
     httpOnly: true,
     sameSite: "lax",

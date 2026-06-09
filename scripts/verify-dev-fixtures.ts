@@ -86,8 +86,8 @@ async function main() {
     );
   }
 
-  console.log(`\n# Diagnostic selector — target ${DIAGNOSTIC_TARGET_TOTAL} questions, 3 anchors per module`);
-  const diag = await selectDiagnosticQuestions();
+  console.log(`\n# Diagnostic selector — target ${DIAGNOSTIC_TARGET_TOTAL} questions across m1+m2+phys`);
+  const diag = await selectDiagnosticQuestions(["m1", "m2", "phys"]);
   const byModule: Record<string, { total: number; anchors: number }> = {};
   for (const q of diag) {
     const b = (byModule[q.module] ??= { total: 0, anchors: 0 });

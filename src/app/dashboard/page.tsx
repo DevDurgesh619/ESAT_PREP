@@ -20,8 +20,6 @@ import { DevFixtureBanner } from "../DevFixtureBanner";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
-const DIAGNOSTIC_BANNER_WINDOW_DAYS = 14;
-
 export default async function DashboardPage() {
   const cu = await requireUser();
   if (cu.user.status !== "active") redirect("/verify/pending");
@@ -82,7 +80,30 @@ export default async function DashboardPage() {
             result={diagBanner.resultSummary}
           />
         </div>
-      ) : null}
+      ) : (
+        <Card className="mt-6 gap-0" data-testid="dashboard-take-diagnostic">
+          <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5">
+            <div>
+              <h3 className="text-sm font-semibold text-text">
+                Take the diagnostic
+              </h3>
+              <p className="mt-0.5 text-sm text-text-muted">
+                A short, timed diagnostic gives you a per-module readiness
+                range so your plan starts from the right baseline.
+              </p>
+            </div>
+            <Button asChild className="self-start sm:self-auto">
+              <Link
+                href="/diagnostic/start"
+                data-testid="dashboard-start-diagnostic"
+              >
+                Start diagnostic
+                <ArrowRight />
+              </Link>
+            </Button>
+          </div>
+        </Card>
+      )}
 
       <section aria-labelledby="readiness-heading" className="mt-8">
         <div className="mb-3 flex items-baseline justify-between">
@@ -192,8 +213,10 @@ async function loadDiagnosticBanner(userId: string): Promise<{
     .limit(1);
   const row = rows[0];
   if (!row) return null;
-  const daysAgo = (Date.now() - row.submittedAt.getTime()) / (24 * 60 * 60 * 1000);
-  if (daysAgo > DIAGNOSTIC_BANNER_WINDOW_DAYS) return null;
+  // No time cutoff: once a student has a diagnostic on file, the dashboard
+  // keeps showing it (linked from anonymous → user via linkDiagnosticToUser
+  // at signup). A returner who took the diagnostic months ago and just signed
+  // up should still see their result, not an empty dashboard.
   return {
     sessionId: row.sessionId,
     submittedAt: row.submittedAt,
