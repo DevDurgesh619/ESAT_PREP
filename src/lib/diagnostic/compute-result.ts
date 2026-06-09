@@ -18,14 +18,8 @@ import type {
 } from "@/db/schema/diagnostic";
 import { DIFFICULTY_WEIGHTS } from "@/lib/readiness/weights";
 import { rawToCenter } from "@/lib/readiness/calibration";
-
-const MODULE_LABEL: Record<string, string> = {
-  m1: "Maths 1",
-  m2: "Maths 2",
-  bio: "Biology",
-  chem: "Chemistry",
-  phys: "Physics",
-};
+import { MODULE_LABELS } from "@/components/modules";
+import type { Module } from "@/db/enums";
 
 export type ResultActionInput = {
   module: string;
@@ -153,12 +147,12 @@ export function computeDiagnosticResult(
   if (modules.length === 1) {
     const only = modules[0]!;
     single_or_flat_comparison_copy =
-      `Your diagnostic covered ${MODULE_LABEL[only] ?? only} only. ` +
+      `Your diagnostic covered ${MODULE_LABELS[only as Module] ?? only} only. ` +
       `Take a pacing trainer session in another module to enable cross-module comparison.`;
   } else if (modules.length >= 2 && strongest === weakest) {
     // Multiple modules; all mid-readiness values equal.
     single_or_flat_comparison_copy =
-      "Your performance was even across modules — no clear strength or weakness yet. " +
+      "Your performance was even across the modules you covered — no clear strength or weakness yet. " +
       "Take more sessions in each module to build a meaningful comparison.";
   }
 

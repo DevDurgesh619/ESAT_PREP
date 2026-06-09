@@ -8,7 +8,17 @@ import { submitDiagnosticAttempt } from "./actions";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { QuestionImage } from "@/components/question-image";
+import { ErrorState } from "@/components/error-state";
 import { cn } from "@/lib/utils";
+
+// Next.js throws control-flow errors (redirect, notFound) with a `digest`
+// string starting with "NEXT_". Those must rethrow so the router handles
+// them — they are not user-visible failures.
+function isNextControlFlow(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const digest = (err as { digest?: string }).digest;
+  return typeof digest === "string" && digest.startsWith("NEXT_");
+}
 
 type VersionInfo = {
   questionBody: string;
@@ -38,6 +48,7 @@ export function DiagnosticRunner({
 }) {
   const [currentIndex, setCurrentIndex] = useState(initialState.current_question_index);
   const [selected, setSelected] = useState<number | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const startRef = useRef<number>(Date.now());
 
@@ -54,17 +65,28 @@ export function DiagnosticRunner({
   const submit = (selectedOptionIndex: number | null) => {
     const elapsed = Math.floor((Date.now() - startRef.current) / 1000);
     startTransition(async () => {
-      const r = await submitDiagnosticAttempt({
-        sessionId,
-        questionIndex: currentIndex,
-        selectedOptionIndex,
-        timeSpentSeconds: elapsed,
-      });
-      if (!r.done && r.nextIndex !== null) {
-        setCurrentIndex(r.nextIndex);
+      try {
+        setSubmitError(null);
+        const r = await submitDiagnosticAttempt({
+          sessionId,
+          questionIndex: currentIndex,
+          selectedOptionIndex,
+          timeSpentSeconds: elapsed,
+        });
+        if (!r.done && r.nextIndex !== null) {
+          setCurrentIndex(r.nextIndex);
+        }
+      } catch (err) {
+        // Let Next.js redirect/notFound bubble up — they aren't failures.
+        if (isNextControlFlow(err)) throw err;
+        // eslint-disable-next-line no-console
+        console.error("[diagnostic] submit failed", err);
+        setSubmitError(err instanceof Error ? err.message : String(err));
       }
     });
   };
+
+  const retry = () => submit(selected);
 
   const isLast = currentIndex === total - 1;
   const progressPct = ((currentIndex + 1) / total) * 100;
@@ -104,6 +126,26 @@ export function DiagnosticRunner({
           />
         </div>
       </div>
+
+      {submitError ? (
+        <ErrorState
+          title="We couldn't move to the next question"
+          body={
+            <span>
+              The server returned:{" "}
+              <code className="rounded bg-surface-muted px-1 py-0.5 text-xs">
+                {submitError}
+              </code>
+              . Try again, or refresh the page.
+            </span>
+          }
+          action={
+            <Button size="sm" onClick={retry} disabled={pending}>
+              {pending ? "Retrying…" : "Retry"}
+            </Button>
+          }
+        />
+      ) : null}
 
       <Card className="gap-0">
         <article className="px-4 py-5 sm:px-6 sm:py-6">

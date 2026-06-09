@@ -16,6 +16,8 @@ import { eq, inArray } from "drizzle-orm";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { OnboardingStepper } from "../OnboardingStepper";
+import { MODULE_LABELS } from "@/components/modules";
+import type { Module } from "@/db/enums";
 
 export default async function ReviewStepPage() {
   const cu = await requireUser();
@@ -99,7 +101,10 @@ export default async function ReviewStepPage() {
             <ul className="list-disc space-y-0.5 pl-5">
               {courses.selected_choice_modules.map((s) => (
                 <li key={s.course_id}>
-                  {s.course_id}: {s.chosen_modules.join(", ")}
+                  {s.course_id}:{" "}
+                  {s.chosen_modules
+                    .map((m) => MODULE_LABELS[m as Module] ?? m)
+                    .join(", ")}
                 </li>
               ))}
             </ul>
